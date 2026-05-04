@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سيدرال - إدارة المخزون</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pr:#0a3554;--pr2:#1460a8;--ac:#e8a020;--ok:#18a256;--err:#d63031;
+  --warn:#f39c12;--bg:#eaf0f8;--card:#fff;--brd:#d0dae8;
+  --txt:#18283a;--muted:#6b7a8d;--sh:0 2px 16px rgba(10,53,84,.10);
+  --sh2:0 6px 32px rgba(10,53,84,.16);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);font-size:13px;min-height:100vh}
+
+/* ── HEADER ── */
+header{background:linear-gradient(135deg,var(--pr) 0%,#1a5080 100%);color:#fff;position:sticky;top:0;z-index:200;box-shadow:0 3px 20px rgba(0,0,0,.28)}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:8px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px}
+.logo-ico{width:36px;height:36px;background:linear-gradient(135deg,var(--ac),#b87010);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.logo-txt b{font-family:'Tajawal',sans-serif;font-size:16px;font-weight:900;letter-spacing:.5px}
+.logo-txt span{font-size:9px;opacity:.5;display:block;margin-top:-2px}
+.hdr-mid{display:flex;align-items:center;gap:8px}
+.ctr-box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 13px;cursor:pointer;text-align:center;transition:.15s}
+.ctr-box:hover{background:rgba(255,255,255,.2)}
+.ctr-box small{font-size:9px;opacity:.55;display:block}
+.ctr-box strong{font-size:12px;color:#ffd47a}
+.clock{text-align:left}
+.clock .cd{font-size:10px;font-weight:700}
+.clock .ct{font-size:9px;opacity:.5}
+nav{display:flex;gap:2px;padding:4px 16px 5px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.nb{background:transparent;border:none;color:rgba(255,255,255,.6);padding:5px 13px;border-radius:7px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;white-space:nowrap;transition:.15s}
+.nb:hover{background:rgba(255,255,255,.1);color:#fff}
+.nb.active{background:var(--ac);color:#fff;box-shadow:0 2px 8px rgba(232,160,32,.4)}
+
+/* ── PAGES ── */
+main{padding:14px;max-width:1100px;margin:0 auto}
+.pg{display:none}.pg.active{display:block}
+
+/* ── MODAL ── */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;align-items:center;justify-content:center}
+.ov.open{display:flex}
+.modal{background:#fff;border-radius:14px;padding:22px;width:92%;max-width:440px;box-shadow:0 16px 50px rgba(0,0,0,.3);animation:mup .2s ease;max-height:90vh;overflow-y:auto}
+@keyframes mup{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal h3{font-size:14px;font-weight:800;color:var(--pr);margin-bottom:16px;text-align:center}
+
+/* ── SUMMARY STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:var(--sh);display:flex;align-items:center;gap:10px;border-right:4px solid transparent;transition:.2s}
+.stat.bl{border-right-color:var(--pr2)}.stat.or{border-right-color:var(--ac)}.stat.rd{border-right-color:var(--err)}.stat.gr{border-right-color:var(--ok)}
+.stat.pu{border-right-color:#8e44ad}
+.stat-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.stat.bl .stat-ico{background:rgba(20,96,168,.1)}.stat.or .stat-ico{background:rgba(232,160,32,.1)}.stat.rd .stat-ico{background:rgba(214,48,49,.1)}.stat.gr .stat-ico{background:rgba(24,162,86,.1)}
+.stat.pu .stat-ico{background:rgba(142,68,173,.1)}
+.stat-info h4{font-size:20px;font-weight:900;line-height:1}.stat-info p{font-size:9px;color:var(--muted);margin-top:1px}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sec-hdr h3{font-size:13px;font-weight:800;color:var(--pr);display:flex;align-items:center;gap:6px}
+.sec-date{font-size:10px;color:var(--muted);font-weight:600;background:rgba(10,53,84,.07);padding:3px 10px;border-radius:10px}
+
+/* ── CATEGORY TABS ── */
+.ctabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.ctab{padding:4px 13px;border:1.5px solid var(--brd);border-radius:16px;background:#fff;font-family:'Cairo',sans-serif;font-size:10px;font-weight:700;cursor:pointer;transition:.15s;color:var(--muted)}
+.ctab:hover{border-color:var(--pr);color:var(--pr)}
+.ctab.active{background:var(--pr);color:#fff;border-color:var(--pr)}
+
+/* ── ITEM CARDS GRID ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.item-card{background:#fff;border-radius:14px;box-shadow:var(--sh);overflow:hidden;transition:.2s;border:1.5px solid transparent;animation:cfade .25s ease both}
+@keyframes cfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.item-card:hover{box-shadow:var(--sh2);border-color:rgba(20,96,168,.15);transform:translateY(-2px)}
+.item-card.low{border-color:rgba(214,48,49,.3);background:linear-gradient(135deg,#fff 80%,rgba(214,48,49,.04))}
+.item-card.warn{border-color:rgba(243,156,18,.3);background:linear-gradient(135deg,#fff 80%,rgba(243,156,18,.04))}
+
+.card-top{padding:11px 13px 8px;display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.card-name{font-size:11.5px;font-weight:800;color:var(--pr);line-height:1.3;flex:1}
+.card-cat{font-size:9px;color:var(--muted);background:rgba(10,53,84,.07);padding:2px 7px;border-radius:8px;white-space:nowrap;flex-shrink:0}
+
+/* Stock bar */
+.card-bar-wrap{padding:0 13px 8px}
+.card-bar-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:3px}
+.card-bar-bg{background:#eaf0f8;border-radius:6px;height:6px;overflow:hidden}
+.card-bar-fill{height:100%;border-radius:6px;transition:.4s}
+.bar-ok{background:linear-gradient(90deg,var(--ok),#25c96a)}
+.bar-warn{background:linear-gradient(90deg,var(--warn),#f0b429)}
+.bar-low{background:linear-gradient(90deg,var(--err),#ff5c5c)}
+
+/* Numbers row */
+.card-nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd)}
+.card-num{padding:7px 10px;text-align:center}
+.card-num:not(:last-child){border-left:1px solid var(--brd)}
+.card-num .cn-val{font-size:18px;font-weight:900;line-height:1}
+.card-num .cn-lbl{font-size:8px;color:var(--muted);margin-top:1px}
+.cn-avail{color:var(--pr2)}
+.cn-total{color:var(--ok)}
+
+/* Daily input row */
+.card-input{padding:9px 11px;display:flex;align-items:center;gap:7px}
+.daily-input-wrap{flex:1;position:relative}
+.daily-input-wrap label{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:9px;color:var(--muted);pointer-events:none;transition:.15s}
+.daily-input{width:100%;border:1.5px solid var(--brd);border-radius:8px;padding:7px 9px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;text-align:center;background:#fafbfc;transition:.15s;direction:ltr}
+.daily-input:focus{outline:none;border-color:var(--ac);background:#fffbe6}
+.daily-input:focus + label,.daily-input:not(:placeholder-shown) + label{display:none}
+.btn-use{background:linear-gradient(135deg,var(--err),#b52a2a);color:#fff;border:none;border-radius:8px;padding:7px 11px;font-family:'Cairo',sans-serif;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.15s;flex-shrink:0}
+.btn-use:hover{opacity:.85;transform:scale(1.04)}
+.btn-add-stock{background:linear-gradient(135deg,var(--ok),#0f7d40);color:#fff;border:none;border-radius:8px;padding:7px 11px;font-family:'Cairo',sans-serif;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.15s;flex-shrink:0}
+.btn-add-stock:hover{opacity:.85;transform:scale(1.04)}
+
+.date-badge{display:inline-block;background:rgba(243,156,18,.13);color:#9a6800;border-radius:6px;padding:1px 7px;font-size:9px;font-weight:800;margin-right:4px}
+.backlog-badge{display:inline-block;background:rgba(142,68,173,.12);color:#8e44ad;border-radius:6px;padding:1px 7px;font-size:9px;font-weight:800}
+@keyframes useFlash{0%{background:#fdecea}100%{background:#fff}}
+@keyframes addFlash{0%{background:#d4edda}100%{background:#fff}}
+.card-flashed-use{animation:useFlash .7s ease forwards}
+.card-flashed-add{animation:addFlash .7s ease forwards}
+
+/* ── CARD - GENERAL ── */
+.card{background:#fff;border-radius:12px;box-shadow:var(--sh);margin-bottom:14px;overflow:hidden}
+.ch{background:linear-gradient(135deg,var(--pr),#1a5080);color:#fff;padding:10px 15px;display:flex;align-items:center;justify-content:space-between}
+.ch h3{font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px}
+.cb{padding:14px}
+
+/* ── FORMS ── */
+.fg{display:flex;flex-direction:column;gap:3px;margin-bottom:9px}
+.fg label{font-size:10px;font-weight:700;color:var(--muted)}
+.fg input,.fg select,.fg textarea{border:1.5px solid var(--brd);border-radius:8px;padding:7px 10px;font-family:'Cairo',sans-serif;font-size:12px;color:var(--txt);background:#fafbfc;transition:.15s;direction:rtl}
+.fg textarea{resize:vertical;min-height:80px}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--pr);background:#fff}
+
+/* ── BUTTONS ── */
+.btn{padding:7px 15px;border:none;border-radius:8px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;transition:.15s;display:inline-flex;align-items:center;gap:5px}
+.btn-pr{background:var(--pr);color:#fff}.btn-pr:hover{background:#194f7a}
+.btn-ac{background:var(--ac);color:#fff}.btn-ac:hover{background:#c77d0a}
+.btn-ok{background:var(--ok);color:#fff}.btn-ok:hover{background:#0f7d40}
+.btn-err{background:var(--err);color:#fff}
+.btn-ol{background:transparent;border:1.5px solid var(--pr);color:var(--pr)}.btn-ol:hover{background:var(--pr);color:#fff}
+.btn-xs{padding:3px 10px;font-size:10px;border-radius:6px}
+.btn-purple{background:#8e44ad;color:#fff}.btn-purple:hover{background:#6c3483}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead tr{background:linear-gradient(135deg,var(--pr),#1a5080);color:#fff}
+thead th{padding:8px 11px;text-align:right;font-weight:700;font-size:10px;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--brd);transition:.1s}
+tbody tr:hover{background:rgba(10,53,84,.03)}
+tbody td{padding:7px 11px;vertical-align:middle}
+.bd{display:inline-block;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:800}
+.bd-ok{background:rgba(24,162,86,.1);color:var(--ok)}
+.bd-lo{background:rgba(214,48,49,.1);color:var(--err)}
+.bd-md{background:rgba(243,156,18,.1);color:#9a6800}
+
+/* ── SEARCH ── */
+.srch{position:relative;margin-bottom:10px}
+.srch input{width:100%;padding:7px 32px 7px 10px;border:1.5px solid var(--brd);border-radius:8px;font-family:'Cairo',sans-serif;font-size:11px;background:#fafbfc}
+.srch input:focus{outline:none;border-color:var(--pr)}
+.srch span{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.3;font-size:14px}
+
+/* ── FILTERS ── */
+.filters{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:flex-end}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:#1a2535;color:#fff;padding:9px 20px;border-radius:10px;font-size:11px;font-weight:700;z-index:9999;transition:.28s cubic-bezier(.34,1.56,.64,1);box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--ok)}.toast.er{background:var(--err)}.toast.wa{background:var(--warn);color:#333}
+
+/* ── ARCHIVE PERIOD HEADERS ── */
+.period-hdr{background:linear-gradient(135deg,#f0f5fb,#e2eaf5);border-radius:10px;padding:8px 13px;margin:14px 0 6px;display:flex;align-items:center;justify-content:space-between}
+.period-hdr h4{font-size:11px;font-weight:800;color:var(--pr);display:flex;align-items:center;gap:5px}
+.period-hdr span{font-size:9px;color:var(--muted)}
+
+/* ── INCIDENT REPORT STYLES ── */
+.inc-card{background:#fff;border-radius:14px;box-shadow:var(--sh);border:1.5px solid transparent;padding:15px;margin-bottom:12px;animation:cfade .25s ease both;position:relative;overflow:hidden}
+.inc-card::before{content:'';position:absolute;right:0;top:0;bottom:0;width:4px}
+.inc-card.sev-1::before{background:var(--err)}
+.inc-card.sev-2::before{background:var(--warn)}
+.inc-card.sev-3::before{background:var(--ok)}
+.inc-card.sev-1{border-color:rgba(214,48,49,.2);background:linear-gradient(135deg,#fff 85%,rgba(214,48,49,.03))}
+.inc-card.sev-2{border-color:rgba(243,156,18,.2);background:linear-gradient(135deg,#fff 85%,rgba(243,156,18,.03))}
+.inc-card.sev-3{border-color:rgba(24,162,86,.2)}
+.inc-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.inc-title{font-size:12px;font-weight:800;color:var(--pr)}
+.inc-meta{font-size:9px;color:var(--muted);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap}
+.inc-body{font-size:11px;color:var(--txt);line-height:1.6;background:rgba(10,53,84,.03);border-radius:8px;padding:8px 10px;margin-bottom:8px;white-space:pre-wrap}
+.sev-badge{padding:2px 9px;border-radius:10px;font-size:9px;font-weight:800;flex-shrink:0}
+.sev-badge.s1{background:rgba(214,48,49,.12);color:var(--err)}
+.sev-badge.s2{background:rgba(243,156,18,.12);color:#9a6800}
+.sev-badge.s3{background:rgba(24,162,86,.12);color:var(--ok)}
+.status-badge{padding:2px 9px;border-radius:10px;font-size:9px;font-weight:800}
+.st-open{background:rgba(214,48,49,.12);color:var(--err)}
+.st-prog{background:rgba(243,156,18,.12);color:#9a6800}
+.st-done{background:rgba(24,162,86,.12);color:var(--ok)}
+.inc-actions{display:flex;gap:6px;flex-wrap:wrap}
+.inc-empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.inc-empty .ie-ico{font-size:48px;margin-bottom:10px}
+.inc-empty p{font-size:12px}
+.inc-filters{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.inc-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+
+/* ── CATEGORY PAGE HEADERS ── */
+.cat-page-header{background:linear-gradient(135deg,var(--pr),#1460a8);color:#fff;border-radius:14px;padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--sh2)}
+.cat-page-header .cph-left{display:flex;align-items:center;gap:12px}
+.cat-page-header .cph-ico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.cat-page-header h2{font-family:'Tajawal',sans-serif;font-size:18px;font-weight:900}
+.cat-page-header p{font-size:10px;opacity:.7;margin-top:2px}
+.cat-page-header .cph-stats{display:flex;gap:16px}
+.cat-page-header .cph-stat{text-align:center}
+.cat-page-header .cph-stat .v{font-size:22px;font-weight:900;line-height:1}
+.cat-page-header .cph-stat .l{font-size:9px;opacity:.65}
+
+/* dialysis header color */
+.cat-dialysis .cph-ico{background:rgba(255,255,255,.15)}
+.cat-lab .cph-ico{background:rgba(255,255,255,.15)}
+.cat-lab{background:linear-gradient(135deg,#1a5080,#0f3d5e) !important}
+.cat-consumable{background:linear-gradient(135deg,#1f6b3a,#155228) !important}
+.cat-consumable .cph-ico{background:rgba(255,255,255,.15)}
+
+/* ── DAILY SESSION MODAL ── */
+.sess-item-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1.5px solid var(--brd);border-radius:9px;margin-bottom:6px;background:#fafbfc}
+.sess-item-name{flex:1;font-size:11px;font-weight:700;color:var(--pr)}
+.sess-item-input{width:68px;border:1.5px solid var(--brd);border-radius:7px;padding:5px 7px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:800;text-align:center;direction:ltr;background:#fff}
+.sess-item-input:focus{outline:none;border-color:var(--ac);background:#fffbe6}
+.sess-item-unit{font-size:9px;color:var(--muted);white-space:nowrap;width:36px;text-align:center}
+
+/* ── PRINT ── */
+@media print{
+  header,nav,.btn,.ctab,.filters,button{display:none!important}
+  body{background:#fff;font-size:12px}
+  .card,.modal,.ov{box-shadow:none!important}
+  .pg{display:block!important}
+  .pg:not(.active){display:none!important}
+}
+
+/* ── CAPACITY PAGE ── */
+.cap-item-row{background:#fafbfc;border:1.5px solid var(--brd);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;transition:.15s}
+.cap-item-row:hover{border-color:var(--pr2);background:#f0f5ff}
+.cap-item-row.hep-row{background:#fff5f5;border-color:#e8a0a0}
+.cap-item-name{flex:1;font-size:11px;font-weight:700;color:var(--pr)}
+.cap-item-name.hep{color:#c0392b}
+.cap-item-input{width:70px;border:1.5px solid var(--brd);border-radius:7px;padding:5px 8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:800;text-align:center;direction:ltr;background:#fff}
+.cap-item-input:focus{outline:none;border-color:var(--ac);background:#fffbe6}
+.cap-item-unit{font-size:9px;color:var(--muted);white-space:nowrap}
+
+@media(max-width:600px){
+  /* Layout */
+  main{padding:8px}
+  .stats-row{grid-template-columns:repeat(2,1fr);gap:7px}
+  .cards-grid{grid-template-columns:1fr}
+  .inc-stat-row{grid-template-columns:repeat(3,1fr)}
+  /* Header */
+  .hdr{padding:6px 10px;gap:5px}
+  .logo-txt b{font-size:13px}
+  .clock{display:none}
+  nav{padding:3px 8px 4px;gap:1px}
+  .nb{padding:4px 9px;font-size:10px}
+  /* Cards */
+  .item-card{border-radius:12px}
+  .card-name{font-size:11px}
+  .cn-val{font-size:16px}
+  .card-input{padding:7px 8px;gap:5px}
+  .daily-input{font-size:12px;padding:6px 7px}
+  .btn-use,.btn-add-stock{padding:6px 8px;font-size:9px}
+  /* Stats */
+  .stat{padding:10px 10px}
+  .stat-info h4{font-size:17px}
+  /* Capacity page */
+  [id="pg-capacity"] input[type=number]{font-size:18px!important;padding:9px!important}
+  /* Category page header */
+  .cat-page-header{padding:12px 14px;border-radius:12px}
+  .cat-page-header h2{font-size:15px}
+  .cph-ico{width:38px!important;height:38px!important;font-size:18px!important}
+  .cph-stat .v{font-size:18px}
+  /* Quick links on dash */
+  .qs-grid{grid-template-columns:1fr!important}
+  /* Table */
+  thead th{padding:6px 7px;font-size:9px}
+  tbody td{padding:5px 7px;font-size:10px}
+  /* Filters */
+  .filters{gap:5px}
+  /* Modals */
+  .modal{padding:16px;border-radius:12px}
+}
+@media(max-width:380px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  .nb{padding:4px 6px;font-size:9px}
+  .stat-info h4{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- SETTINGS MODAL -->
+<div class="ov" id="settMod">
+  <div class="modal">
+    <h3>⚙️ إعداد المركز</h3>
+    <div class="fg"><label>اسم المركز</label><input type="text" id="cnInput" placeholder="مثال: مركز غسيل الكلى الشمالي"></div>
+    <div class="fg"><label>👥 عدد المرضى الحاليين</label><input type="number" id="patientCountInput" placeholder="مثال: 30" min="0"></div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+      <button class="btn btn-pr" onclick="saveCN()">💾 حفظ</button>
+      <button class="btn btn-ol" onclick="cm('settMod')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAILY SESSION MODAL -->
+<div class="ov" id="dailySessionMod">
+  <div class="modal" style="max-width:580px">
+    <h3>💉 تسجيل غسلات اليوم</h3>
+
+    <!-- Date + count -->
+    <div style="background:#e8f4ff;border:1.5px solid rgba(20,96,168,.25);border-radius:10px;padding:10px 14px;margin-bottom:6px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="fg" style="margin:0"><label>📅 التاريخ</label><input type="date" id="sessDate"></div>
+        <div class="fg" style="margin:0"><label>💉 عدد الغسلات</label><input type="number" id="sessCount" min="1" placeholder="مثال: 20" oninput="updateSessionPreview()"></div>
+      </div>
+      <!-- Confirm button under date/count -->
+      <button class="btn btn-pr" onclick="confirmDailySession()" style="width:100%;margin-top:10px;font-size:12px;padding:10px;justify-content:center">✅ تأكيد وخصم المواد من المخزون</button>
+    </div>
+
+    <div style="background:#fffbe6;border:1px solid #ffd54f;border-radius:8px;padding:6px 12px;margin-bottom:8px;font-size:10px;color:#7a5800">
+      💡 مواد الغسلات تُملأ تلقائياً. أدخل الكمية لكل غسلة واحدة ثم اضغط تأكيد — سيُطرح الإجمالي من المخزون.
+    </div>
+    <div style="background:#fff0f0;border:1px solid rgba(192,57,43,.25);border-radius:8px;padding:6px 12px;margin-bottom:8px;font-size:10px;color:#922b21">
+      💉 <b>هيبارين:</b> 1 فيال = 10cc | المعيار: ~4cc/مريض/جلسة (≈ 2000 وحدة) | يُحسب تلقائياً بناءً على عدد المرضى المسجّل
+    </div>
+
+    <!-- Dialysis items -->
+    <div style="font-size:10px;font-weight:800;color:var(--pr2);background:rgba(20,96,168,.08);padding:5px 10px;border-radius:7px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">
+      <span>💉 مواد الغسلات — الكمية لكل غسلة واحدة</span>
+      <span id="sessDeductPreview" style="font-size:10px;color:var(--err);font-weight:900"></span>
+    </div>
+    <div id="sessDialysisList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:10px"></div>
+
+    <!-- Consumable items -->
+    <div style="font-size:10px;font-weight:800;color:#1f6b3a;background:rgba(31,107,58,.08);padding:5px 10px;border-radius:7px;margin-bottom:6px">📦 المستهلكات (اختياري)</div>
+    <div id="sessConsumableList" style="max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:10px"></div>
+
+    <!-- Total -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div style="background:linear-gradient(135deg,#e8f4ff,#d0e8ff);border-radius:10px;padding:10px;text-align:center;border:1.5px solid rgba(20,96,168,.2)">
+        <div style="font-size:9px;color:var(--muted);font-weight:700">إجمالي الغسلات المسجّلة</div>
+        <div style="font-size:26px;font-weight:900;color:var(--pr2);line-height:1" id="sessTotalDisplay">0</div>
+        <div style="font-size:9px;color:var(--muted)">غسلة</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#fdecea,#fdd);border-radius:10px;padding:10px;text-align:center;border:1.5px solid rgba(214,48,49,.2)">
+        <div style="font-size:9px;color:var(--muted);font-weight:700">أصناف ستُخصم الآن</div>
+        <div style="font-size:26px;font-weight:900;color:var(--err);line-height:1" id="sessItemCount">0</div>
+        <div style="font-size:9px;color:var(--muted)">صنف</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn btn-ol" onclick="cm('dailySessionMod')" style="font-size:11px">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ITEM MODAL -->
+<div class="ov" id="addMod">
+  <div class="modal">
+    <h3>➕ إضافة صنف جديد</h3>
+    <div class="fg"><label>اسم الصنف</label><input type="text" id="niName" placeholder="اكتب اسم الصنف"></div>
+    <div class="fg"><label>الفئة</label>
+      <select id="niCat">
+        <option value="dialysis">غسيل الكلى</option>
+        <option value="lab">المختبر</option>
+        <option value="consumable">مستهلكات عامة</option>
+      </select>
+    </div>
+    <div class="fg"><label>المخزون الابتدائي</label><input type="number" id="niQty" placeholder="0" min="0"></div>
+    <div class="fg"><label>الحد الأدنى للتنبيه</label><input type="number" id="niMin" placeholder="5" min="0"></div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+      <button class="btn btn-ok" onclick="addItem()">✅ إضافة</button>
+      <button class="btn btn-ol" onclick="cm('addMod')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD STOCK MODAL -->
+<div class="ov" id="addStockMod">
+  <div class="modal">
+    <h3 id="addStockTitle">📦 إضافة للمخزون</h3>
+    <div class="fg"><label>الكمية الواردة</label><input type="number" id="addStockQty" placeholder="0" min="1"></div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+      <button class="btn btn-ok" onclick="confirmAddStock()">✅ إضافة</button>
+      <button class="btn btn-ol" onclick="cm('addStockMod')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD INCIDENT MODAL -->
+<div class="ov" id="incMod">
+  <div class="modal">
+    <h3>🚨 تقرير مشكلة جديدة</h3>
+    <div class="fg"><label>عنوان المشكلة</label><input type="text" id="incTitle" placeholder="وصف مختصر للمشكلة"></div>
+    <div class="fg"><label>القسم المتأثر</label>
+      <select id="incDept">
+        <option value="dialysis">غسيل الكلى</option>
+        <option value="lab">المختبر</option>
+        <option value="consumable">المستهلكات</option>
+        <option value="device">الأجهزة</option>
+        <option value="other">أخرى</option>
+      </select>
+    </div>
+    <div class="fg"><label>الخطورة</label>
+      <select id="incSev">
+        <option value="1">🔴 عالية — تؤثر على المرضى</option>
+        <option value="2">🟡 متوسطة — تعطيل جزئي</option>
+        <option value="3">🟢 منخفضة — ملاحظة</option>
+      </select>
+    </div>
+    <div class="fg"><label>تفاصيل المشكلة</label><textarea id="incDesc" placeholder="اكتب تفاصيل المشكلة هنا..."></textarea></div>
+    <div class="fg"><label>الإجراء المتخذ (اختياري)</label><textarea id="incAction" placeholder="ما الذي تم فعله لحل المشكلة؟" style="min-height:60px"></textarea></div>
+    <div class="fg"><label>المسؤول</label><input type="text" id="incResp" placeholder="اسم المسؤول أو القسم"></div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+      <button class="btn btn-err" onclick="addIncident()">🚨 حفظ التقرير</button>
+      <button class="btn btn-ol" onclick="cm('incMod')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPDATE INCIDENT STATUS MODAL -->
+<div class="ov" id="incStatusMod">
+  <div class="modal">
+    <h3>🔄 تحديث حالة التقرير</h3>
+    <div class="fg"><label>الحالة الجديدة</label>
+      <select id="incNewStatus">
+        <option value="open">🔴 مفتوح</option>
+        <option value="progress">🟡 قيد المعالجة</option>
+        <option value="done">🟢 تم الحل</option>
+      </select>
+    </div>
+    <div class="fg"><label>ملاحظة (اختياري)</label><textarea id="incStatusNote" placeholder="أضف ملاحظة عن التحديث..." style="min-height:60px"></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+      <button class="btn btn-ok" onclick="confirmUpdateStatus()">✅ تحديث</button>
+      <button class="btn btn-ol" onclick="cm('incStatusMod')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr">
+    <div class="logo">
+      <div class="logo-ico">🏥</div>
+      <div class="logo-txt"><b>SIDRAL</b><span>نظام إدارة المخزون الطبي</span></div>
+    </div>
+    <div class="hdr-mid">
+      <div class="ctr-box" onclick="om('settMod')">
+        <small>📍 المركز</small>
+        <strong id="cnDisp">انقر لتحديد</strong>
+      </div>
+      <div class="ctr-box" onclick="om('settMod')">
+        <small>👥 المرضى</small>
+        <strong id="patientDisp" style="color:#ffd47a">—</strong>
+      </div>
+      <div class="ctr-box" onclick="openDailySession()" style="background:rgba(232,160,32,.25);border-color:var(--ac)">
+        <small>💉 غسلات</small>
+        <strong style="color:#ffd47a">+ تسجيل يومي</strong>
+      </div>
+    </div>
+    <div class="clock">
+      <div class="cd" id="hDate"></div>
+      <div class="ct" id="hTime"></div>
+    </div>
+  </div>
+  <nav>
+    <button class="nb active" onclick="go('dash')"       data-p="dash">🏠 الرئيسية</button>
+    <button class="nb"        onclick="go('dialysis')"   data-p="dialysis">💉 الغسلات</button>
+    <button class="nb"        onclick="go('lab')"        data-p="lab">🧪 المختبر</button>
+    <button class="nb"        onclick="go('consumable')" data-p="consumable">📦 المستهلكات</button>
+    <button class="nb"        onclick="go('stock')"      data-p="stock">📋 المخزون</button>
+    <button class="nb"        onclick="go('archive')"    data-p="archive">🗂️ الأرشيف</button>
+    <button class="nb"        onclick="go('incidents')"  data-p="incidents">🚨 البلاغات</button>
+    <button class="nb"        onclick="go('capacity')"   data-p="capacity">👥 الطاقة</button>
+    <button class="nb"        onclick="go('reports')"    data-p="reports">📊 تقارير</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div class="pg active" id="pg-dash">
+  <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat bl"><div class="stat-ico">📋</div><div class="stat-info"><h4 id="s-tot">0</h4><p>إجمالي الأصناف</p></div></div>
+    <div class="stat or"><div class="stat-ico">📅</div><div class="stat-info"><h4 id="s-td">0</h4><p>استخدام اليوم</p></div></div>
+    <div class="stat rd"><div class="stat-ico">⚠️</div><div class="stat-info"><h4 id="s-lw">0</h4><p>مخزون منخفض</p></div></div>
+  </div>
+  <div class="stats-row" style="grid-template-columns:repeat(2,1fr);margin-top:-4px">
+    <div class="stat pu"><div class="stat-ico">🚨</div><div class="stat-info"><h4 id="s-inc">0</h4><p>بلاغات مفتوحة</p></div></div>
+    <div class="stat gr"><div class="stat-ico">💉</div><div class="stat-info"><h4 id="s-sess">0</h4><p>مجموع الغسلات</p></div></div>
+  </div>
+
+  <!-- Quick Category Links -->
+  <div class="qs-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+    <div onclick="go('dialysis')" style="background:linear-gradient(135deg,var(--pr),#1460a8);color:#fff;border-radius:12px;padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:var(--sh);transition:.2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+      <span style="font-size:26px">💉</span>
+      <div><div style="font-weight:800;font-size:12px">مواد الغسلات</div><div id="qs-dial" style="font-size:10px;opacity:.7">— صنف</div></div>
+    </div>
+    <div onclick="go('lab')" style="background:linear-gradient(135deg,#1a5080,#0f3d5e);color:#fff;border-radius:12px;padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:var(--sh);transition:.2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+      <span style="font-size:26px">🧪</span>
+      <div><div style="font-weight:800;font-size:12px">مواد المختبر</div><div id="qs-lab" style="font-size:10px;opacity:.7">— صنف</div></div>
+    </div>
+    <div onclick="go('consumable')" style="background:linear-gradient(135deg,#1f6b3a,#155228);color:#fff;border-radius:12px;padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:var(--sh);transition:.2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+      <span style="font-size:26px">📦</span>
+      <div><div style="font-weight:800;font-size:12px">المستهلكات</div><div id="qs-cons" style="font-size:10px;opacity:.7">— صنف</div></div>
+    </div>
+  </div>
+
+  <div class="sec-hdr">
+    <h3>📦 نظرة عامة — المواد المنخفضة</h3>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span class="sec-date" id="todayLabel"></span>
+      <button class="btn btn-ac btn-xs" onclick="om('addMod')">+ صنف</button>
+    </div>
+  </div>
+
+  <div class="cards-grid" id="cardsGrid"></div>
+</div>
+
+<!-- ══════════ DIALYSIS PAGE ══════════ -->
+<div class="pg" id="pg-dialysis">
+  <div class="cat-page-header cat-dialysis">
+    <div class="cph-left">
+      <div class="cph-ico">💉</div>
+      <div>
+        <h2>مواد الغسلات</h2>
+        <p>مواد غسيل الكلى والمستلزمات</p>
+      </div>
+    </div>
+    <div class="cph-stats">
+      <div class="cph-stat"><div class="v" id="dp-total">0</div><div class="l">صنف</div></div>
+      <div class="cph-stat"><div class="v" id="dp-low" style="color:#ffd47a">0</div><div class="l">منخفض</div></div>
+      <div class="cph-stat"><div class="v" id="dp-today">0</div><div class="l">استهلاك اليوم</div></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+    <button class="btn btn-ac btn-xs" onclick="addItemCat('dialysis')">+ إضافة صنف</button>
+    <button class="btn btn-pr" onclick="openDailySession()" style="font-size:11px;padding:6px 14px;display:flex;align-items:center;gap:5px">
+      💉 تأكيد غسلات اليوم
+    </button>
+    <div class="ctabs" style="margin:0">
+      <button class="ctab active" onclick="fCatPage('dialysis','all',this)">الكل</button>
+      <button class="ctab" onclick="fCatPage('dialysis','low',this)">⚠️ منخفض</button>
+    </div>
+  </div>
+  <div class="cards-grid" id="dialysisGrid"></div>
+</div>
+
+<!-- ══════════ LAB PAGE ══════════ -->
+<div class="pg" id="pg-lab">
+  <div class="cat-page-header cat-lab">
+    <div class="cph-left">
+      <div class="cph-ico">🧪</div>
+      <div>
+        <h2>مواد المختبر</h2>
+        <p>كيماويات وتشخيصات المختبر</p>
+      </div>
+    </div>
+    <div class="cph-stats">
+      <div class="cph-stat"><div class="v" id="lp-total">0</div><div class="l">صنف</div></div>
+      <div class="cph-stat"><div class="v" id="lp-low" style="color:#ffd47a">0</div><div class="l">منخفض</div></div>
+      <div class="cph-stat"><div class="v" id="lp-today">0</div><div class="l">استهلاك اليوم</div></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
+    <button class="btn btn-ac btn-xs" onclick="addItemCat('lab')">+ إضافة صنف</button>
+    <div class="ctabs" style="margin:0">
+      <button class="ctab active" onclick="fCatPage('lab','all',this)">الكل</button>
+      <button class="ctab" onclick="fCatPage('lab','low',this)">⚠️ منخفض</button>
+    </div>
+  </div>
+  <div class="cards-grid" id="labGrid"></div>
+</div>
+
+<!-- ══════════ CONSUMABLE PAGE ══════════ -->
+<div class="pg" id="pg-consumable">
+  <div class="cat-page-header cat-consumable">
+    <div class="cph-left">
+      <div class="cph-ico">📦</div>
+      <div>
+        <h2>المستهلكات العامة</h2>
+        <p>المواد الاستهلاكية ومستلزمات المركز</p>
+      </div>
+    </div>
+    <div class="cph-stats">
+      <div class="cph-stat"><div class="v" id="cp-total">0</div><div class="l">صنف</div></div>
+      <div class="cph-stat"><div class="v" id="cp-low" style="color:#ffd47a">0</div><div class="l">منخفض</div></div>
+      <div class="cph-stat"><div class="v" id="cp-today">0</div><div class="l">استهلاك اليوم</div></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
+    <button class="btn btn-ac btn-xs" onclick="addItemCat('consumable')">+ إضافة صنف</button>
+    <div class="ctabs" style="margin:0">
+      <button class="ctab active" onclick="fCatPage('consumable','all',this)">الكل</button>
+      <button class="ctab" onclick="fCatPage('consumable','low',this)">⚠️ منخفض</button>
+    </div>
+  </div>
+  <div class="cards-grid" id="consumableGrid"></div>
+</div>
+
+<!-- ══════════ STOCK ══════════ -->
+<div class="pg" id="pg-stock">
+  <div class="card">
+    <div class="ch">
+      <h3>📋 المخزون الحالي</h3>
+      <div style="display:flex;gap:5px">
+        <button class="btn btn-ac btn-xs" onclick="om('addMod')">+ صنف</button>
+        <button class="btn btn-ol btn-xs" onclick="window.print()">🖨️</button>
+      </div>
+    </div>
+    <div class="cb">
+      <div class="ctabs" id="sTabs">
+        <button class="ctab active" onclick="fStock('all',this)">الكل</button>
+        <button class="ctab" onclick="fStock('dialysis',this)">💉 الغسلات</button>
+        <button class="ctab" onclick="fStock('lab',this)">🧪 المختبر</button>
+        <button class="ctab" onclick="fStock('consumable',this)">📦 المستهلكات</button>
+      </div>
+      <div class="srch"><input type="text" id="sSrch" placeholder="بحث في المخزون..." oninput="rStock()"><span>🔍</span></div>
+      <div class="tw"><table>
+        <thead><tr><th>#</th><th>الصنف</th><th>الفئة</th><th>متوفر</th><th>مجموع وارد</th><th>مجموع مستهلك</th><th>آخر تحديث</th><th>الحالة</th><th>حد</th><th>حذف</th></tr></thead>
+        <tbody id="sTbl"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ARCHIVE ══════════ -->
+<div class="pg" id="pg-archive">
+  <div class="card">
+    <div class="ch">
+      <h3>🗂️ الأرشيف</h3>
+      <div style="display:flex;gap:5px">
+        <button class="btn btn-ac btn-xs" onclick="expCSV()">📥 CSV</button>
+        <button class="btn btn-pr btn-xs" onclick="printArchive()">🖨️ طباعة</button>
+        <button class="btn btn-ok btn-xs" onclick="downloadDB()">💾 تنزيل البيانات</button>
+      </div>
+    </div>
+    <div class="cb">
+      <div class="ctabs" id="archTabs">
+        <button class="ctab active" onclick="fArch('all',this)">الكل</button>
+        <button class="ctab" onclick="fArch('weekly',this)">📅 أسبوعي</button>
+        <button class="ctab" onclick="fArch('monthly',this)">📆 شهري</button>
+        <button class="ctab" onclick="fArch('daily',this)">🗓️ يومي</button>
+      </div>
+      <div class="filters">
+        <div class="fg" style="margin:0"><label>من</label><input type="date" id="aFrom"></div>
+        <div class="fg" style="margin:0"><label>إلى</label><input type="date" id="aTo"></div>
+        <div class="fg" style="margin:0"><label>الفئة</label>
+          <select id="aCat"><option value="">الكل</option><option value="dialysis">الغسلات</option><option value="lab">المختبر</option><option value="consumable">مستهلكات</option></select>
+        </div>
+        <button class="btn btn-pr" onclick="rArch()">🔍 بحث</button>
+        <button class="btn btn-ol" onclick="clrAF()">×</button>
+      </div>
+      <div id="archContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ INCIDENTS ══════════ -->
+<div class="pg" id="pg-incidents">
+  <!-- Stats -->
+  <div class="inc-stat-row">
+    <div class="stat rd"><div class="stat-ico">🔴</div><div class="stat-info"><h4 id="inc-open">0</h4><p>مفتوح</p></div></div>
+    <div class="stat or"><div class="stat-ico">🟡</div><div class="stat-info"><h4 id="inc-prog">0</h4><p>قيد المعالجة</p></div></div>
+    <div class="stat gr"><div class="stat-ico">🟢</div><div class="stat-info"><h4 id="inc-done">0</h4><p>تم الحل</p></div></div>
+  </div>
+
+  <div class="sec-hdr">
+    <h3>🚨 سجل البلاغات والمشاكل</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn btn-err btn-xs" onclick="om('incMod')">+ بلاغ جديد</button>
+      <button class="btn btn-ol btn-xs" onclick="expIncCSV()">📥 تصدير</button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="inc-filters">
+    <div class="ctabs" id="incTabs" style="margin:0">
+      <button class="ctab active" onclick="fInc('all',this)">الكل</button>
+      <button class="ctab" onclick="fInc('open',this)">🔴 مفتوح</button>
+      <button class="ctab" onclick="fInc('progress',this)">🟡 معالجة</button>
+      <button class="ctab" onclick="fInc('done',this)">🟢 محلول</button>
+    </div>
+    <select id="incDeptF" onchange="rInc()" style="border:1.5px solid var(--brd);border-radius:8px;padding:4px 10px;font-family:'Cairo',sans-serif;font-size:10px;color:var(--txt);background:#fff">
+      <option value="">كل الأقسام</option>
+      <option value="dialysis">الغسلات</option>
+      <option value="lab">المختبر</option>
+      <option value="consumable">المستهلكات</option>
+      <option value="device">الأجهزة</option>
+      <option value="other">أخرى</option>
+    </select>
+    <select id="incSevF" onchange="rInc()" style="border:1.5px solid var(--brd);border-radius:8px;padding:4px 10px;font-family:'Cairo',sans-serif;font-size:10px;color:var(--txt);background:#fff">
+      <option value="">كل الخطورة</option>
+      <option value="1">🔴 عالية</option>
+      <option value="2">🟡 متوسطة</option>
+      <option value="3">🟢 منخفضة</option>
+    </select>
+  </div>
+
+  <div id="incList"></div>
+</div>
+
+<!-- cap page --><div class="pg" id="pg-capacity"><div style="background:linear-gradient(135deg,#1f3a5f,#2e6da4);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--sh2)"><div style="display:flex;align-items:center;gap:12px"><span style="font-size:28px">👥</span><div><div style="font-family:'Tajawal',sans-serif;font-size:18px;font-weight:900">حاسبة عدد المرضى</div><div style="font-size:10px;opacity:.7">أدخل عدد المرضى — يحسب النظام الغسلات الشهرية والمخزون تلقائياً</div></div></div></div><div class="card" style="margin-bottom:14px;border:2px solid var(--pr2)"><div class="ch" style="background:linear-gradient(135deg,#1f3a5f,#2e6da4)"><h3>👤 عدد المرضى في المركز</h3></div><div class="cb" style="padding:14px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="fg" style="margin:0"><label style="font-size:11px;font-weight:800;color:var(--pr)">عدد المرضى الحاليين</label><input type="number" id="cap-patients" min="1" placeholder="مثال: 30" oninput="rCapacity()" style="font-size:22px;font-weight:900;text-align:center;padding:10px;border:2px solid var(--pr2);border-radius:10px;color:var(--pr);background:#f0f6ff"></div><div class="fg" style="margin:0"><label style="font-size:11px;font-weight:800;color:var(--pr)">غسلات/مريض/أسبوع</label><input type="number" id="cap-sessions-week" min="1" placeholder="3" value="3" oninput="rCapacity()" style="font-size:22px;font-weight:900;text-align:center;padding:10px;border:2px solid var(--brd);border-radius:10px"></div></div><div style="margin-top:12px;background:linear-gradient(135deg,#e8f4ff,#d0e8ff);border-radius:12px;padding:14px;text-align:center;border:1.5px solid rgba(20,96,168,.25)"><div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:4px">📅 إجمالي الغسلات المطلوبة في الشهر</div><div style="font-size:44px;font-weight:900;color:var(--pr2);line-height:1" id="cap-monthly-sessions">—</div><div style="font-size:10px;color:var(--muted);margin-top:4px">غسلة/شهر &nbsp;=&nbsp; مرضى × غسلات/أسبوع × 4.3</div></div></div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px"><div class="stat gr" style="flex-direction:column;align-items:flex-start;gap:3px;padding:12px"><div style="font-size:9px;color:var(--muted);font-weight:700">🟢 يمكن غسيل</div><div style="font-size:28px;font-weight:900;color:var(--ok);line-height:1" id="cap-result-patients">—</div><div style="font-size:9px;color:var(--muted)">مريض</div></div><div class="stat bl" style="flex-direction:column;align-items:flex-start;gap:3px;padding:12px"><div style="font-size:9px;color:var(--muted);font-weight:700">💉 غسلات متاحة</div><div style="font-size:28px;font-weight:900;color:var(--pr2);line-height:1" id="cap-result-sessions">—</div><div style="font-size:9px;color:var(--muted)">غسلة</div></div><div class="stat or" style="flex-direction:column;align-items:flex-start;gap:3px;padding:12px"><div style="font-size:9px;color:var(--muted);font-weight:700">⏳ يكفي لـ</div><div style="font-size:28px;font-weight:900;color:var(--ac);line-height:1" id="cap-result-weeks">—</div><div style="font-size:9px;color:var(--muted)">أسبوع</div></div></div><div class="card" style="margin-bottom:14px"><div class="ch" style="background:linear-gradient(135deg,#1f3a5f,#2e6da4)"><h3>⚙️ استهلاك كل مريض / غسلة</h3><button class="btn btn-ac btn-xs" onclick="saveCapConfig()">💾 حفظ</button></div><div class="cb"><div style="background:#fffbe6;border:1px solid #ffd54f;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:10px;color:#7a5800">💡 أدخل الكمية المستهلكة لكل مريض لكل جلسة. اترك فارغة إذا لم تُستخدم.</div><div id="cap-items-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px"></div></div></div><div class="card"><div class="ch" style="background:linear-gradient(135deg,#1f3a5f,#2e6da4)"><h3>📊 تفاصيل كفاية المواد</h3></div><div class="cb" style="padding:8px"><div class="tw"><table><thead><tr><th>المادة</th><th>متوفر</th><th>/غسلة</th><th>غسلات</th><th>أسابيع</th><th>الحالة</th></tr></thead><tbody id="cap-table"></tbody></table></div></div></div></div>
+
+<!-- ══════════ REPORTS ══════════ -->
+<div class="pg" id="pg-reports">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:10px;gap:6px;flex-wrap:wrap">
+    <button class="btn btn-pr btn-xs" onclick="printDialysisReport()">🖨️ طباعة الغسلات</button>
+    <button class="btn btn-ok btn-xs" onclick="printConsumableReport()">🖨️ طباعة المستهلكات</button>
+    <button class="btn" style="background:#8e44ad;color:#fff;padding:3px 10px;font-size:10px;border-radius:6px" onclick="printLabReport()">🖨️ طباعة المختبر</button>
+    <button class="btn btn-ok btn-xs" onclick="downloadDB()">💾 تنزيل البيانات</button>
+  </div>
+  <!-- Summary Stats -->
+  <div class="stats-row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="stat or"><div class="stat-ico">💉</div><div class="stat-info"><h4 id="r-sess-count">0</h4><p>مجموع الغسلات</p></div></div>
+    <div class="stat bl"><div class="stat-ico">📦</div><div class="stat-info"><h4 id="r-in">0</h4><p>الوارد هذا الشهر</p></div></div>
+    <div class="stat rd"><div class="stat-ico">📤</div><div class="stat-info"><h4 id="r-out">0</h4><p>المستهلك هذا الشهر</p></div></div>
+    <div class="stat gr"><div class="stat-ico">🗓️</div><div class="stat-info"><h4 id="r-days">0</h4><p>أيام التسجيل</p></div></div>
+  </div>
+
+  <!-- 1: Daily Usage -->
+  <div class="card" style="border-right:4px solid var(--ac)">
+    <div class="ch" style="background:linear-gradient(135deg,#8a6000,#c77d0a)">
+      <h3>📅 الاستخدام اليومي — اليوم</h3>
+      <span id="r-daily-date" style="font-size:10px;background:rgba(255,255,255,.15);padding:2px 10px;border-radius:8px"></span>
+    </div>
+    <div class="cb"><div class="tw"><table>
+      <thead><tr><th>#</th><th>الصنف</th><th>الفئة</th><th>مستهلك اليوم</th><th>متوفر حالياً</th><th>الحالة</th></tr></thead>
+      <tbody id="rDailyTbl"></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- 2: Dialysis session sessions -->
+  <div class="card" style="border-right:4px solid var(--pr2)">
+    <div class="ch">
+      <h3>💉 سجل الغسلات اليومية</h3>
+      <span id="r-sess-total" style="font-size:11px;background:rgba(255,255,255,.15);padding:2px 10px;border-radius:8px">مجموع: 0</span>
+    </div>
+    <div class="cb"><div class="tw"><table>
+      <thead><tr><th>التاريخ</th><th>عدد الغسلات</th><th>المركز</th></tr></thead>
+      <tbody id="sessTbl"></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- 3: Dialysis stock remaining -->
+  <div class="card" style="border-right:4px solid var(--pr)">
+    <div class="ch" style="background:linear-gradient(135deg,var(--pr),#1460a8)">
+      <h3>💉 مخزون مواد الغسلات المتبقي</h3>
+      <span id="r-dial-low" style="font-size:10px;background:rgba(214,48,49,.3);padding:2px 10px;border-radius:8px"></span>
+    </div>
+    <div class="cb"><div class="tw"><table>
+      <thead><tr><th>#</th><th>المادة</th><th>متوفر</th><th>استخدام/غسلة</th><th>كفاية (غسلة)</th><th>الحالة</th></tr></thead>
+      <tbody id="rDialTbl"></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- 4: Consumables -->
+  <div class="card" style="border-right:4px solid var(--ok)">
+    <div class="ch" style="background:linear-gradient(135deg,#1f6b3a,#155228)">
+      <h3>📦 المستهلكات — المخزون الحالي</h3>
+      <span id="r-cons-low" style="font-size:10px;background:rgba(214,48,49,.3);padding:2px 10px;border-radius:8px"></span>
+    </div>
+    <div class="cb"><div class="tw"><table>
+      <thead><tr><th>#</th><th>المادة</th><th>متوفر</th><th>مجموع مستهلك</th><th>الحد الأدنى</th><th>الحالة</th></tr></thead>
+      <tbody id="rConsTbl"></tbody>
+    </table></div></div>
+  </div>
+
+  <!-- 5: Lab -->
+  <div class="card" style="border-right:4px solid #8e44ad">
+    <div class="ch" style="background:linear-gradient(135deg,#1a5080,#0f3d5e)">
+      <h3>🧪 المختبر — المخزون الحالي</h3>
+      <span id="r-lab-low" style="font-size:10px;background:rgba(214,48,49,.3);padding:2px 10px;border-radius:8px"></span>
+    </div>
+    <div class="cb"><div class="tw"><table>
+      <thead><tr><th>#</th><th>المادة</th><th>متوفر</th><th>مجموع مستهلك</th><th>الحد الأدنى</th><th>الحالة</th></tr></thead>
+      <tbody id="rLabTbl"></tbody>
+    </table></div></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+/* ═══════════════════════════════════════
+   DATA & DEFAULTS
+═══════════════════════════════════════ */
+const CL={dialysis:'غسيل الكلى',lab:'المختبر',consumable:'مستهلكات'};
+const DEPT_LABEL={dialysis:'الغسلات',lab:'المختبر',consumable:'المستهلكات',device:'الأجهزة',other:'أخرى'};
+const SEV_LABEL={1:'عالية',2:'متوسطة',3:'منخفضة'};
+const DEFS={
+  dialysis:["Filter fx 100","AV_set online plus","AV_set Farmacarb","FILTER fx 80","Bibag fresenius","Bicart farma","Conc. acid","Heparin","Fistula Ven","Fistula ART"],
+  lab:["PO4","GOT","GPT","UREA","TOTAL PROTEIN","BILLIRUBIN","Uric acid","Alkaline phosphatase","Glucose","Iron","UIPC","Albumin","Calcium","Creatinin","Control A","Control N","Calibrater","CBC Solution","Fluid pack for electrolite","Vit D3","PTH","Acid wash","Base wash","ISE Clean electrolite","Electro condition","Control electro","HIV","HBS","HCV"],
+  consumable:["معقم اجهزة","3cc syringe","5cc syringe","10cc syringe","Cover shoes","Bed Cover","Gawn","Gauze roll","Under pad","Gauze swab 10 x 10","Blue tip","Paper roll","Gell tube","EDTA tube","Plain tube","khan tube","Hitachi tube","Yellow tip","Urin cup","plaster 10cc x 3 M","Gloves","Safety box","Hand gel","Hospital disinfectant Dx","Hospital Disinfectant cL"]
+};
+
+let db={centerName:'',stock:{},entries:[],archives:{},lastArchiveCheck:'',incidents:[],dailySessions:[],patientCount:0};
+let catPageFilters={dialysis:'all',lab:'all',consumable:'all'};
+
+// Build a flat lookup: item name → correct category
+const ITEM_CAT={};
+for(const[cat,items]of Object.entries(DEFS)) for(const i of items) ITEM_CAT[i]=cat;
+
+function ldb(){
+  try{ const s=localStorage.getItem('sidral5'); if(s) db=JSON.parse(s); }catch(e){}
+  // migrate from old key
+  if(!db.incidents) {
+    try{ const old=localStorage.getItem('sidral4'); if(old){const o=JSON.parse(old); db.stock=o.stock||{}; db.entries=o.entries||[]; db.archives=o.archives||{}; db.centerName=o.centerName||''; db.lastArchiveCheck=o.lastArchiveCheck||'';}}catch(e){}
+    db.incidents=[];
+  }
+  if(!db.archives) db.archives={};
+  if(!db.lastArchiveCheck) db.lastArchiveCheck='';
+  if(!db.dailySessions) db.dailySessions=[];
+  if(!db.patientCount) db.patientCount=0;
+
+  // 1. Add any missing default items
+  for(const[cat,items]of Object.entries(DEFS)){
+    for(const i of items){
+      if(!db.stock[i]) db.stock[i]={category:cat,available:0,totalIn:0,totalOut:0,lastUpdated:'',minStock:5,dailyUsage:0};
+      if(db.stock[i].minStock===undefined) db.stock[i].minStock=5;
+      if(db.stock[i].dailyUsage===undefined) db.stock[i].dailyUsage=0;
+    }
+  }
+
+  // 2. FORCE-FIX categories for all known items (fixes old localStorage data)
+  for(const[name,correctCat]of Object.entries(ITEM_CAT)){
+    if(db.stock[name] && db.stock[name].category !== correctCat){
+      db.stock[name].category = correctCat;
+    }
+  }
+
+  // 3. Fix categories in entries log too
+  for(const e of db.entries){
+    if(ITEM_CAT[e.item]) e.category=ITEM_CAT[e.item];
+  }
+
+  sdb();
+}
+function sdb(){ try{localStorage.setItem('sidral5',JSON.stringify(db));}catch(e){} }
+
+/* ═══════════════════════════════════════
+   AUTO ARCHIVE
+═══════════════════════════════════════ */
+function getWeekKey(d){ const dt=new Date(d); dt.setHours(0,0,0,0); const day=dt.getDay(); const diff=dt.getDate()-day+(day===0?-6:1); const mon=new Date(dt.setDate(diff)); return mon.toISOString().slice(0,10); }
+function getMonthKey(d){ return d.slice(0,7); }
+function weekLabel(wkMon){ const s=new Date(wkMon); const e=new Date(wkMon); e.setDate(e.getDate()+6); return `أسبوع ${s.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})} – ${e.toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'})}`; }
+function monthLabel(mk){ const [y,m]=mk.split('-'); return new Date(y,m-1,1).toLocaleDateString('ar-EG',{month:'long',year:'numeric'}); }
+
+function runAutoArchive(){
+  const today=new Date().toISOString().slice(0,10);
+  if(db.lastArchiveCheck===today) return;
+  db.lastArchiveCheck=today;
+  const entries=db.entries;
+  if(!entries.length){ sdb(); return; }
+  const weeks={},months={};
+  for(const e of entries){
+    const wk=getWeekKey(e.date); const mk=getMonthKey(e.date);
+    if(!weeks[wk]) weeks[wk]={}; if(!months[mk]) months[mk]={};
+    if(!weeks[wk][e.item]) weeks[wk][e.item]={item:e.item,category:e.category,totalIn:0,totalOut:0,days:new Set()};
+    if(!months[mk][e.item]) months[mk][e.item]={item:e.item,category:e.category,totalIn:0,totalOut:0,days:new Set()};
+    weeks[wk][e.item].totalIn+=e.inQty; weeks[wk][e.item].totalOut+=e.outQty; weeks[wk][e.item].days.add(e.date);
+    months[mk][e.item].totalIn+=e.inQty; months[mk][e.item].totalOut+=e.outQty; months[mk][e.item].days.add(e.date);
+  }
+  for(const[wk,items]of Object.entries(weeks)) db.archives['w_'+wk]={type:'weekly',key:wk,label:weekLabel(wk),items:Object.values(items).map(x=>({...x,days:x.days.size}))};
+  for(const[mk,items]of Object.entries(months)) db.archives['m_'+mk]={type:'monthly',key:mk,label:monthLabel(mk),items:Object.values(items).map(x=>({...x,days:x.days.size}))};
+  sdb();
+}
+
+/* ═══════════════════════════════════════
+   UTILS
+═══════════════════════════════════════ */
+function om(id){ document.getElementById(id).classList.add('open'); }
+function cm(id){ document.getElementById(id).classList.remove('open'); }
+function toast(m,t='ok'){ const e=document.getElementById('toast'); e.textContent=m; e.className='toast '+t; setTimeout(()=>e.classList.add('show'),10); setTimeout(()=>e.classList.remove('show'),2800); }
+function tick(){
+  const n=new Date();
+  const dEl=document.getElementById('hDate'); const tEl=document.getElementById('hTime');
+  if(dEl) dEl.textContent=n.toLocaleDateString('ar-EG',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+  if(tEl) tEl.textContent=n.toLocaleTimeString('ar-EG');
+  const cd=document.getElementById('cnDisp'); if(cd) cd.textContent=db.centerName||'انقر لتحديد';
+  const pd=document.getElementById('patientDisp'); if(pd) pd.textContent=db.patientCount>0?db.patientCount+' مريض':'—';
+  const tl=document.getElementById('todayLabel'); if(tl) tl.textContent=n.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+}
+function eid(s){ return 'i'+btoa(encodeURIComponent(s)).replace(/[^a-zA-Z0-9]/g,'').slice(0,20); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function saveCN(){
+  db.centerName=document.getElementById('cnInput').value.trim()||'غير محدد';
+  const pc=parseInt(document.getElementById('patientCountInput').value)||0;
+  db.patientCount=pc;
+  sdb(); cm('settMod'); tick(); toast('✅ تم حفظ إعدادات المركز');
+}
+function go(p){
+  document.querySelectorAll('.pg').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('active'));
+  document.getElementById('pg-'+p).classList.add('active');
+  document.querySelector('[data-p="'+p+'"]').classList.add('active');
+  if(p==='dash') rDash();
+  if(p==='dialysis') rCatPage('dialysis');
+  if(p==='lab') rCatPage('lab');
+  if(p==='consumable') rCatPage('consumable');
+  if(p==='stock') rStock();
+  if(p==='archive') rArch();
+  if(p==='incidents') rInc();
+  if(p==='capacity'){ loadCapSaved(); }
+  if(p==='reports') rRep();}
+
+/* ═══════════════════════════════════════
+   ADD ITEM
+═══════════════════════════════════════ */
+function addItem(){
+  const n=document.getElementById('niName').value.trim();
+  const c=document.getElementById('niCat').value;
+  const q=parseFloat(document.getElementById('niQty').value)||0;
+  const mn=parseFloat(document.getElementById('niMin').value)||5;
+  if(!n){ toast('⚠️ أدخل اسم الصنف','er'); return; }
+  if(db.stock[n]){ toast('⚠️ الصنف موجود مسبقاً','er'); return; }
+  db.stock[n]={category:c,available:q,totalIn:q,totalOut:0,lastUpdated:q>0?today():'',minStock:mn};
+  sdb(); cm('addMod');
+  document.getElementById('niName').value=''; document.getElementById('niQty').value=''; document.getElementById('niMin').value='';
+  toast('✅ تمت إضافة الصنف');
+  rDash();
+}
+
+function addItemCat(cat){
+  document.getElementById('niCat').value=cat;
+  om('addMod');
+}
+
+/* ═══════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════ */
+function rDash(){
+  tick();
+  const all=Object.entries(db.stock);
+  document.getElementById('s-tot').textContent=all.length;
+  const td=today();
+  document.getElementById('s-td').textContent=db.entries.filter(e=>e.date===td).reduce((s,e)=>s+e.outQty,0);
+  const low=all.filter(([k,v])=>v.available<=(v.minStock||5));
+  document.getElementById('s-lw').textContent=low.length;
+  const openInc=(db.incidents||[]).filter(i=>i.status==='open').length;
+  document.getElementById('s-inc').textContent=openInc;
+  // Total dialysis sessions
+  const totalSess=(db.dailySessions||[]).reduce((s,e)=>s+e.count,0);
+  document.getElementById('s-sess').textContent=totalSess;
+
+  // Quick stats
+  const dial=all.filter(([,s])=>s.category==='dialysis');
+  const lab=all.filter(([,s])=>s.category==='lab');
+  const cons=all.filter(([,s])=>s.category==='consumable');
+  document.getElementById('qs-dial').textContent=`${dial.length} صنف — ${dial.filter(([,s])=>s.available<=(s.minStock||5)).length} منخفض`;
+  document.getElementById('qs-lab').textContent=`${lab.length} صنف — ${lab.filter(([,s])=>s.available<=(s.minStock||5)).length} منخفض`;
+  document.getElementById('qs-cons').textContent=`${cons.length} صنف — ${cons.filter(([,s])=>s.available<=(s.minStock||5)).length} منخفض`;
+
+  // Show only low items on dashboard
+  let items=low;
+  if(!items.length) items=all.slice(0,12); // fallback show some items
+
+  const grid=document.getElementById('cardsGrid');
+  if(!items.length){ grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">لا توجد أصناف</div>'; return; }
+  grid.innerHTML=buildCards(items);
+  initDateInputs();
+}
+
+/* ═══════════════════════════════════════
+   CATEGORY PAGES
+═══════════════════════════════════════ */
+function fCatPage(cat,filter,btn){
+  catPageFilters[cat]=filter;
+  const container=btn.closest('.ctabs');
+  container.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  rCatPage(cat);
+}
+
+function rCatPage(cat){
+  let items=Object.entries(db.stock).filter(([,s])=>s.category===cat);
+  const td=today();
+  const todayOut=db.entries.filter(e=>e.date===td&&e.category===cat).reduce((s,e)=>s+e.outQty,0);
+  const lowCount=items.filter(([,s])=>s.available<=(s.minStock||5)).length;
+
+  const prefixes={dialysis:'dp',lab:'lp',consumable:'cp'};
+  const pfx=prefixes[cat];
+  if(document.getElementById(pfx+'-total')) document.getElementById(pfx+'-total').textContent=items.length;
+  if(document.getElementById(pfx+'-low'))  document.getElementById(pfx+'-low').textContent=lowCount;
+  if(document.getElementById(pfx+'-today')) document.getElementById(pfx+'-today').textContent=todayOut;
+
+  if(catPageFilters[cat]==='low') items=items.filter(([,s])=>s.available<=(s.minStock||5));
+
+  const grids={dialysis:'dialysisGrid',lab:'labGrid',consumable:'consumableGrid'};
+  const grid=document.getElementById(grids[cat]);
+  if(!items.length){ grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);font-size:13px">لا توجد أصناف في هذه الفئة</div>'; return; }
+  grid.innerHTML=buildCards(items);
+  initDateInputs();
+}
+
+/* ═══════════════════════════════════════
+   BUILD ITEM CARDS (shared)
+═══════════════════════════════════════ */
+function buildCards(items){
+  // Pre-compute today's consumption per item from entries log
+  const td=today();
+  const todayOutMap={};
+  for(const e of db.entries){
+    if(e.date===td&&e.outQty>0){
+      todayOutMap[e.item]=(todayOutMap[e.item]||0)+e.outQty;
+    }
+  }
+
+  return items.map(([n,s],idx)=>{
+    const id=eid(n);
+    const mn=s.minStock||5;
+    const maxRef=Math.max(s.totalIn||1,s.available,1);
+    const pct=Math.min(100,Math.round((s.available/maxRef)*100));
+    const barCls=s.available<=mn?'bar-low':s.available<=mn*2?'bar-warn':'bar-ok';
+    const cardCls=s.available<=mn?'low':s.available<=mn*2?'warn':'';
+    const todayUsed=todayOutMap[n]||0;
+    const isHeparin=n.toLowerCase().includes('heparin');
+    const en=n.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    // Heparin: full red card override
+    const hepCardStyle=isHeparin
+      ? 'background:#c0392b !important;border-color:#922b21 !important;'
+      : '';
+    const hepNameStyle=isHeparin ? 'color:#fff;font-size:14px;font-weight:900;' : '';
+    const hepCatStyle=isHeparin ? 'background:rgba(255,255,255,.2);color:#fff;font-weight:900;' : '';
+    const hepBarBg=isHeparin ? 'background:rgba(255,255,255,.2);' : '';
+    const hepNumBorder=isHeparin ? 'border-color:rgba(255,255,255,.25);' : '';
+    const hepNumStyle=isHeparin ? 'color:#fff;' : '';
+    const hepLblStyle=isHeparin ? 'color:rgba(255,255,255,.7);' : '';
+    const hepInputBg=isHeparin ? 'background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);color:#fff;' : '';
+    return `
+    <div class="item-card ${isHeparin?'':cardCls}" id="card_${id}" style="animation-delay:${idx*0.03}s;${hepCardStyle}">
+      <div class="card-top">
+        <div class="card-name" style="${hepNameStyle}">${n}</div>
+        <div class="card-cat" style="${hepCatStyle}">${CL[s.category]||''}</div>
+      </div>
+      <div class="card-bar-wrap">
+        <div class="card-bar-labels">
+          <span style="color:${isHeparin?'rgba(255,255,255,.7)':'var(--muted)'}">المخزون</span>
+          <span style="color:${isHeparin?'#fff':s.available<=mn?'var(--err)':s.available<=mn*2?'var(--warn)':'var(--ok)'};font-weight:800">${pct}%</span>
+        </div>
+        <div class="card-bar-bg" style="${isHeparin?'background:rgba(255,255,255,.2);':''}"><div class="card-bar-fill ${isHeparin?'':''+barCls}" style="width:${pct}%;${isHeparin?'background:rgba(255,255,255,.85);':''}"></div></div>
+      </div>
+      <div class="card-nums" style="${isHeparin?'border-color:rgba(255,255,255,.25);':''}grid-template-columns:1fr 1fr 1fr">
+        <div class="card-num" style="${isHeparin?'border-color:rgba(255,255,255,.25);':''}">
+          <div class="cn-val" style="${isHeparin?'color:#fff;':'color:var(--pr2);'}">${s.available}</div>
+          <div class="cn-lbl" style="${isHeparin?'color:rgba(255,255,255,.7);':''}">متوفر</div>
+        </div>
+        <div class="card-num" style="border-right:1px solid ${isHeparin?'rgba(255,255,255,.25)':'var(--brd)'}">
+          <div class="cn-val" style="${isHeparin?'color:#ffdd88;':'color:var(--warn);'}">${todayUsed||0}</div>
+          <div class="cn-lbl" style="${isHeparin?'color:rgba(255,255,255,.7);':''}">مستهلك اليوم</div>
+        </div>
+        <div class="card-num">
+          <div class="cn-val" style="${isHeparin?'color:#fff;':'color:var(--ok);'}">${s.totalIn}</div>
+          <div class="cn-lbl" style="${isHeparin?'color:rgba(255,255,255,.7);':''}">مجموع الوارد</div>
+        </div>
+      </div>
+      <div class="card-input" style="flex-wrap:wrap;gap:6px">
+        <input type="date" class="card-date-input" id="date_${id}" style="flex:1;min-width:110px;border:1.5px solid ${isHeparin?'rgba(255,255,255,.4)':'var(--brd)'};border-radius:8px;padding:6px 8px;font-family:'Cairo',sans-serif;font-size:11px;background:${isHeparin?'rgba(255,255,255,.12)':'#fafbfc'};color:${isHeparin?'#fff':'var(--txt)'};direction:ltr">
+        <div style="display:flex;gap:5px;flex:2;min-width:160px">
+          <input type="number" class="daily-input" id="use_${id}" min="0" placeholder="الكمية" title="أدخل الاستخدام" style="flex:1;${isHeparin?'background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);color:#fff;':''}">
+          <button class="btn-use" style="${isHeparin?'background:rgba(0,0,0,.25);':''}" onclick="useItem('${en}')">➖</button>
+          <button class="btn-add-stock" style="${isHeparin?'background:rgba(255,255,255,.2);':''}" onclick="openAddStock('${en}')">➕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════
+   USE ITEM
+═══════════════════════════════════════ */
+function useItem(n){
+  const id=eid(n);
+  const inp=document.getElementById('use_'+id);
+  const dateInp=document.getElementById('date_'+id);
+  const v=parseFloat(inp?.value)||0;
+  const entryDate=dateInp?.value||today();
+  if(v<=0){ toast('⚠️ أدخل كمية الاستخدام','er'); return; }
+  const s=db.stock[n];
+  if(!s){ toast('⚠️ الصنف غير موجود','er'); return; }
+  if(v>s.available){ toast(`⚠️ الكمية (${v}) أكبر من المتوفر (${s.available})`,'wa'); return; }
+  s.available-=v; s.totalOut+=v; s.totalIn=Math.max(0,(s.totalIn||0)-v);
+  if(s.dailyUsage===undefined) s.dailyUsage=0;
+  s.dailyUsage=Math.round(Math.max(0,s.dailyUsage-v)*100)/100;
+  s.lastUpdated=entryDate;
+  const isBack=entryDate!==today();
+  db.entries.push({id:Date.now()+Math.random(),date:entryDate,category:s.category,item:n,inQty:0,outQty:v,balance:s.available,center:db.centerName||'غير محدد',type:isBack?'backlog':'daily'});
+  sdb(); inp.value='';
+  const card=document.getElementById('card_'+id);
+  if(card){ card.classList.remove('card-flashed-use','card-flashed-add'); void card.offsetWidth; card.classList.add('card-flashed-use'); }
+  const dateLabel=isBack?` (${entryDate})`:'';
+  toast(`✅ تم خصم ${v} من "${n}"${dateLabel} — متوفر: ${s.available}`);
+  setTimeout(()=>{
+    const low=checkAndAlertLowStock();
+    if(low.length>0) setTimeout(()=>toast(`🔔 تنبيه: مخزون منخفض في ${low.length} مادة!`,'wa'),1200);
+  },200);
+  refreshCurrentPage();
+  runAutoArchive();
+}
+
+/* ═══════════════════════════════════════
+   ADD STOCK
+═══════════════════════════════════════ */
+let addStockTarget='';
+function openAddStock(n){ addStockTarget=n; document.getElementById('addStockTitle').textContent=`📦 إضافة وارد: ${n}`; document.getElementById('addStockQty').value=''; om('addStockMod'); }
+function confirmAddStock(){
+  const v=parseFloat(document.getElementById('addStockQty').value)||0;
+  if(v<=0){ toast('⚠️ أدخل كمية صحيحة','er'); return; }
+  const n=addStockTarget; const s=db.stock[n];
+  if(!s){ toast('خطأ','er'); return; }
+  s.available+=v; s.totalIn+=v;
+  if(s.dailyUsage===undefined) s.dailyUsage=0;
+  s.dailyUsage=Math.round((s.dailyUsage+v)*100)/100;
+  s.lastUpdated=today();
+  db.entries.push({id:Date.now()+Math.random(),date:today(),category:s.category,item:n,inQty:v,outQty:0,balance:s.available,center:db.centerName||'غير محدد',type:'incoming'});
+  sdb(); cm('addStockMod');
+  const id=eid(n);
+  const card=document.getElementById('card_'+id);
+  if(card){ card.classList.remove('card-flashed-use','card-flashed-add'); void card.offsetWidth; card.classList.add('card-flashed-add'); }
+  toast(`✅ تمت إضافة ${v} إلى "${n}" — متوفر: ${s.available}`);
+  refreshCurrentPage();
+  runAutoArchive();
+}
+
+function initDateInputs(){
+  const t=today();
+  document.querySelectorAll('.card-date-input').forEach(el=>{
+    if(!el.value) el.value=t;
+  });
+}
+
+function refreshCurrentPage(){
+  const active=document.querySelector('.pg.active');
+  if(!active) return;
+  const id=active.id;
+  if(id==='pg-dash') rDash();
+  else if(id==='pg-dialysis') rCatPage('dialysis');
+  else if(id==='pg-lab') rCatPage('lab');
+  else if(id==='pg-consumable') rCatPage('consumable');
+}
+
+/* ═══════════════════════════════════════
+   INCIDENTS
+═══════════════════════════════════════ */
+let incFilter='all';
+let incUpdateTarget=null;
+
+function fInc(f,b){ incFilter=f; document.querySelectorAll('#incTabs .ctab').forEach(t=>t.classList.remove('active')); b.classList.add('active'); rInc(); }
+
+function addIncident(){
+  const title=document.getElementById('incTitle').value.trim();
+  const dept=document.getElementById('incDept').value;
+  const sev=document.getElementById('incSev').value;
+  const desc=document.getElementById('incDesc').value.trim();
+  const action=document.getElementById('incAction').value.trim();
+  const resp=document.getElementById('incResp').value.trim();
+  if(!title){ toast('⚠️ أدخل عنوان المشكلة','er'); return; }
+  if(!desc){ toast('⚠️ أدخل تفاصيل المشكلة','er'); return; }
+  const inc={
+    id: Date.now()+Math.random(),
+    date: today(),
+    time: new Date().toLocaleTimeString('ar-EG'),
+    title, dept, severity: parseInt(sev),
+    description: desc, actionTaken: action,
+    responsible: resp||'غير محدد',
+    status: 'open',
+    updates: [],
+    center: db.centerName||'غير محدد'
+  };
+  db.incidents.push(inc);
+  sdb(); cm('incMod');
+  document.getElementById('incTitle').value='';
+  document.getElementById('incDesc').value='';
+  document.getElementById('incAction').value='';
+  document.getElementById('incResp').value='';
+  toast('🚨 تم حفظ البلاغ','er');
+  rInc();
+}
+
+function openUpdateStatus(id){
+  incUpdateTarget=id;
+  document.getElementById('incStatusNote').value='';
+  om('incStatusMod');
+}
+
+function confirmUpdateStatus(){
+  const id=incUpdateTarget;
+  const status=document.getElementById('incNewStatus').value;
+  const note=document.getElementById('incStatusNote').value.trim();
+  const inc=db.incidents.find(i=>String(i.id)===String(id));
+  if(!inc){ toast('خطأ','er'); return; }
+  inc.status=status;
+  inc.updates.push({date:today(),time:new Date().toLocaleTimeString('ar-EG'),status,note});
+  sdb(); cm('incStatusMod');
+  toast('✅ تم تحديث الحالة');
+  rInc();
+}
+
+function delIncident(id){
+  if(!confirm('حذف هذا البلاغ نهائياً؟')) return;
+  db.incidents=db.incidents.filter(i=>String(i.id)!==String(id));
+  sdb(); rInc(); toast('🗑️ تم الحذف');
+}
+
+function rInc(){
+  const deptF=document.getElementById('incDeptF')?.value||'';
+  const sevF=document.getElementById('incSevF')?.value||'';
+
+  // Update stats
+  const all=db.incidents||[];
+  document.getElementById('inc-open').textContent=all.filter(i=>i.status==='open').length;
+  document.getElementById('inc-prog').textContent=all.filter(i=>i.status==='progress').length;
+  document.getElementById('inc-done').textContent=all.filter(i=>i.status==='done').length;
+
+  let list=[...all].reverse();
+  if(incFilter!=='all') list=list.filter(i=>i.status===incFilter);
+  if(deptF) list=list.filter(i=>i.dept===deptF);
+  if(sevF) list=list.filter(i=>String(i.severity)===sevF);
+
+  const cont=document.getElementById('incList');
+  if(!list.length){
+    cont.innerHTML=`<div class="inc-empty"><div class="ie-ico">📋</div><p>لا توجد بلاغات في هذا التصنيف</p></div>`;
+    return;
+  }
+
+  cont.innerHTML=list.map(inc=>{
+    const sevCls={1:'s1',2:'s2',3:'s3'}[inc.severity]||'s3';
+    const cardCls={1:'sev-1',2:'sev-2',3:'sev-3'}[inc.severity]||'sev-3';
+    const stCls={open:'st-open',progress:'st-prog',done:'st-done'}[inc.status]||'st-open';
+    const stLbl={open:'🔴 مفتوح',progress:'🟡 قيد المعالجة',done:'🟢 تم الحل'}[inc.status]||'مفتوح';
+    const updatesHtml=inc.updates&&inc.updates.length?`<div style="margin-top:8px;border-top:1px solid var(--brd);padding-top:8px">
+      <div style="font-size:9px;font-weight:800;color:var(--muted);margin-bottom:4px">سجل التحديثات:</div>
+      ${inc.updates.map(u=>`<div style="font-size:10px;color:var(--txt);padding:4px 8px;background:rgba(10,53,84,.04);border-radius:6px;margin-bottom:3px">
+        <span style="color:var(--muted)">${u.date} ${u.time}</span> — <b>${{open:'مفتوح',progress:'قيد المعالجة',done:'تم الحل'}[u.status]||u.status}</b>${u.note?` — ${u.note}`:''}
+      </div>`).join('')}
+    </div>`:'';
+    return `
+    <div class="inc-card ${cardCls}">
+      <div class="inc-hdr">
+        <div>
+          <div class="inc-title">${inc.title}</div>
+          <div class="inc-meta">
+            <span>📅 ${inc.date} ${inc.time||''}</span>
+            <span>🏢 ${DEPT_LABEL[inc.dept]||inc.dept}</span>
+            <span>👤 ${inc.responsible||'—'}</span>
+            <span>🏥 ${inc.center||'—'}</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex-shrink:0">
+          <span class="sev-badge ${sevCls}">⚡ ${SEV_LABEL[inc.severity]||''}</span>
+          <span class="status-badge ${stCls}">${stLbl}</span>
+        </div>
+      </div>
+      <div class="inc-body">${inc.description}</div>
+      ${inc.actionTaken?`<div style="font-size:10px;color:var(--ok);background:rgba(24,162,86,.06);border-radius:8px;padding:6px 10px;margin-bottom:8px"><b>الإجراء المتخذ:</b> ${inc.actionTaken}</div>`:''}
+      ${updatesHtml}
+      <div class="inc-actions">
+        <button class="btn btn-pr btn-xs" onclick="openUpdateStatus('${inc.id}')">🔄 تحديث الحالة</button>
+        <button class="btn btn-err btn-xs" onclick="delIncident('${inc.id}')">🗑️ حذف</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function expIncCSV(){
+  let c='التاريخ,العنوان,القسم,الخطورة,التفاصيل,الإجراء,المسؤول,الحالة,المركز\n';
+  for(const i of (db.incidents||[])){
+    c+=`${i.date},"${i.title}",${DEPT_LABEL[i.dept]||i.dept},${SEV_LABEL[i.severity]||i.severity},"${i.description}","${i.actionTaken||''}",${i.responsible||''},${i.status},${i.center}\n`;
+  }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+c],{type:'text/csv;charset=utf-8;'}));
+  a.download=`incidents_${today()}.csv`; a.click(); toast('📥 تم التصدير');
+}
+
+/* ═══════════════════════════════════════
+   STOCK PAGE
+═══════════════════════════════════════ */
+let sf='all';
+function fStock(c,b){ sf=c; document.querySelectorAll('#sTabs .ctab').forEach(t=>t.classList.remove('active')); b.classList.add('active'); rStock(); }
+function rStock(){
+  const q=(document.getElementById('sSrch')?.value||'').toLowerCase();
+  let items=Object.entries(db.stock);
+  if(sf!=='all') items=items.filter(([,s])=>s.category===sf);
+  if(q) items=items.filter(([n])=>n.toLowerCase().includes(q));
+  const tb=document.getElementById('sTbl');
+  if(!items.length){ tb.innerHTML='<tr><td colspan="10" style="text-align:center;padding:20px;color:var(--muted)">لا توجد بيانات</td></tr>'; return; }
+  tb.innerHTML=items.map(([n,s],i)=>{
+    const mn=s.minStock||5;
+    const bd=s.available>mn*2?'<span class="bd bd-ok">✅ جيد</span>':s.available>mn?'<span class="bd bd-md">⚡ متوسط</span>':'<span class="bd bd-lo">⚠️ منخفض</span>';
+    const en=n.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return `<tr><td>${i+1}</td><td><b>${n}</b></td><td style="font-size:10px">${CL[s.category]||''}</td><td><b>${s.available}</b></td><td style="color:var(--ok)">${s.totalIn}</td><td style="color:var(--err)">${s.totalOut}</td><td style="font-size:9px;color:var(--muted)">${s.lastUpdated||'—'}</td><td>${bd}</td><td><button class="btn btn-xs btn-ol" onclick="setMin('${en}')">⚙️ ${mn}</button></td><td><button class="btn btn-err btn-xs" onclick="delItem('${en}')">🗑️</button></td></tr>`;
+  }).join('');
+}
+function setMin(n){ const v=prompt(`الحد الأدنى لـ "${n}":`,db.stock[n]?.minStock||5); if(v!==null&&!isNaN(v)){ db.stock[n].minStock=parseFloat(v); sdb(); rStock(); toast('✅ تم التحديث'); }}
+function delItem(n){ if(!confirm(`حذف "${n}" نهائياً؟`))return; delete db.stock[n]; sdb(); rStock(); rDash(); toast('🗑️ تم الحذف'); }
+
+/* ═══════════════════════════════════════
+   ARCHIVE PAGE
+═══════════════════════════════════════ */
+let archFilter='all';
+function fArch(c,b){ archFilter=c; document.querySelectorAll('#archTabs .ctab').forEach(t=>t.classList.remove('active')); b.classList.add('active'); rArch(); }
+function rArch(){
+  const from=document.getElementById('aFrom').value;
+  const to=document.getElementById('aTo').value;
+  const cat=document.getElementById('aCat').value;
+  const cont=document.getElementById('archContent');
+  if(archFilter==='weekly'||archFilter==='monthly'){
+    const prefix=archFilter==='weekly'?'w_':'m_';
+    const keys=Object.keys(db.archives).filter(k=>k.startsWith(prefix)).sort().reverse();
+    if(!keys.length){ cont.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted)">لا توجد أرشفة بعد</div>'; return; }
+    cont.innerHTML=keys.map(k=>{
+      const a=db.archives[k]; let items=a.items;
+      if(cat) items=items.filter(x=>x.category===cat);
+      if(!items.length) return '';
+      const rows=items.map((x,i)=>`<tr><td>${i+1}</td><td><b>${x.item}</b></td><td style="font-size:10px">${CL[x.category]||''}</td><td style="color:var(--ok)">${x.totalIn}</td><td style="color:var(--err)">${x.totalOut}</td><td>${x.days} يوم</td></tr>`).join('');
+      return `<div class="period-hdr"><h4>${archFilter==='weekly'?'📅':'📆'} ${a.label}</h4><span>${items.length} صنف</span></div>
+      <div class="tw"><table><thead><tr><th>#</th><th>الصنف</th><th>الفئة</th><th>وارد</th><th>مستهلك</th><th>أيام</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }).join('');
+    return;
+  }
+  let rows=[...db.entries].reverse();
+  if(from) rows=rows.filter(e=>e.date>=from);
+  if(to)   rows=rows.filter(e=>e.date<=to);
+  if(cat)  rows=rows.filter(e=>e.category===cat);
+  if(archFilter==='daily') rows=rows.filter(e=>e.date===today());
+  if(!rows.length){ cont.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted)">لا توجد سجلات</div>'; return; }
+  const tableRows=rows.map(e=>`<tr><td>${e.date}${e.type==='backlog'?'<span class="backlog-badge">سابق</span>':''}</td><td>${e.item}</td><td style="font-size:10px">${CL[e.category]||''}</td><td style="color:var(--ok)">${e.inQty>0?'+'+e.inQty:'—'}</td><td style="color:var(--err)">${e.outQty>0?'-'+e.outQty:'—'}</td><td><b>${e.balance}</b></td><td>${e.center}</td><td><button class="btn btn-err btn-xs" onclick="delEnt('${e.id}')">🗑️</button></td></tr>`).join('');
+  cont.innerHTML=`<div class="tw"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الفئة</th><th>وارد</th><th>مستهلك</th><th>الرصيد</th><th>المركز</th><th>حذف</th></tr></thead><tbody>${tableRows}</tbody></table></div>`;
+}
+function clrAF(){ document.getElementById('aFrom').value=''; document.getElementById('aTo').value=''; document.getElementById('aCat').value=''; rArch(); }
+function delEnt(id){ if(!confirm('حذف هذا السجل؟'))return; db.entries=db.entries.filter(e=>String(e.id)!==String(id)); sdb(); rArch(); toast('🗑️ تم الحذف'); }
+
+/* ═══════════════════════════════════════
+   REPORTS
+═══════════════════════════════════════ */
+function rRep(){
+  const currentMonth=today().slice(0,7);
+  const monthEntries=db.entries.filter(e=>e.date&&e.date.slice(0,7)===currentMonth);
+  const ai=monthEntries.reduce((s,v)=>s+v.inQty,0);
+  const ao=monthEntries.reduce((s,v)=>s+v.outQty,0);
+  const days=new Set(db.entries.map(e=>e.date)).size;
+  const totalSess=(db.dailySessions||[]).reduce((s,e)=>s+e.count,0);
+  document.getElementById('r-in').textContent=ai;
+  document.getElementById('r-out').textContent=ao;
+  document.getElementById('r-days').textContent=days;
+  document.getElementById('r-sess-count').textContent=totalSess;
+
+  const td=today();
+  const rdEl=document.getElementById('r-daily-date');
+  if(rdEl) rdEl.textContent=new Date(td).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+
+  // ── 1: Daily usage today ──
+  const todayEntries=db.entries.filter(e=>e.date===td&&e.outQty>0);
+  const dailyMap={};
+  for(const e of todayEntries){
+    if(!dailyMap[e.item]) dailyMap[e.item]={item:e.item,category:e.category,out:0};
+    dailyMap[e.item].out+=e.outQty;
+  }
+  const dailyRows=Object.values(dailyMap);
+  const rdTbl=document.getElementById('rDailyTbl');
+  if(rdTbl) rdTbl.innerHTML=dailyRows.length===0
+    ?'<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">لا توجد حركة اليوم</td></tr>'
+    :dailyRows.map((r,i)=>{
+      const s=db.stock[r.item]; const mn=s?(s.minStock||5):5; const avail=s?s.available:0;
+      const bd=avail<=0?'<span class="bd bd-lo">🔴 نفد</span>':avail<=mn?'<span class="bd bd-lo">⚠️ منخفض</span>':avail<=mn*2?'<span class="bd bd-md">⚡ متوسط</span>':'<span class="bd bd-ok">✅ جيد</span>';
+      return `<tr><td>${i+1}</td><td><b>${r.item}</b></td><td style="font-size:10px">${CL[r.category]||r.category}</td><td style="color:var(--err);font-weight:800">-${r.out}</td><td><b>${avail}</b></td><td>${bd}</td></tr>`;
+    }).join('');
+
+  // ── 2: Sessions log ──
+  const sessions=(db.dailySessions||[]).slice().reverse();
+  const stEl=document.getElementById('r-sess-total'); if(stEl) stEl.textContent=`مجموع: ${totalSess} غسلة`;
+  const stb=document.getElementById('sessTbl');
+  if(stb) stb.innerHTML=sessions.length===0
+    ?'<tr><td colspan="3" style="text-align:center;padding:20px;color:var(--muted)">لا يوجد سجل غسلات بعد</td></tr>'
+    :sessions.map(e=>`<tr><td>${e.date}</td><td style="font-weight:900;color:var(--pr2);font-size:14px">${e.count}</td><td>${e.center}</td></tr>`).join('');
+
+  // ── 3: Dialysis stock remaining ──
+  const cfg=db.capConfig||{};
+  const dialItems=Object.entries(db.stock).filter(([,s])=>s.category==='dialysis');
+  const dialLow=dialItems.filter(([,s])=>s.available<=(s.minStock||5)).length;
+  const rdialEl=document.getElementById('r-dial-low');
+  if(rdialEl) rdialEl.textContent=dialLow>0?`⚠️ ${dialLow} مادة منخفضة`:'✅ المخزون جيد';
+  const rDialTbl=document.getElementById('rDialTbl');
+  if(rDialTbl) rDialTbl.innerHTML=dialItems.length===0
+    ?'<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">لا توجد مواد</td></tr>'
+    :dialItems.map(([n,s],i)=>{
+      const mn=s.minStock||5; const perSess=cfg[n]||0;
+      const capacity=perSess>0?Math.floor(s.available/perSess):'—';
+      const bd=s.available<=0?'<span class="bd bd-lo">🔴 نفد</span>':s.available<=mn?'<span class="bd bd-lo">⚠️ منخفض</span>':s.available<=mn*2?'<span class="bd bd-md">⚡ متوسط</span>':'<span class="bd bd-ok">✅ جيد</span>';
+      const isHep=n.toLowerCase().includes('heparin');
+      return `<tr style="${isHep?'background:#fff0f0;font-weight:800;':''}" ><td>${i+1}</td><td><b>${n}</b>${isHep?'<span style="font-size:9px;color:#c0392b;margin-right:4px"> 💉هيبارين</span>':''}</td><td style="color:var(--pr2);font-weight:900">${s.available}</td><td style="color:var(--muted)">${perSess>0?perSess:'—'}</td><td style="font-weight:800;color:${typeof capacity==='number'&&capacity<10?'var(--err)':typeof capacity==='number'&&capacity<20?'var(--warn)':'var(--ok)'}">${capacity}</td><td>${bd}</td></tr>`;
+    }).join('');
+
+  // ── 4: Consumables ──
+  const consItems=Object.entries(db.stock).filter(([,s])=>s.category==='consumable');
+  const consLow=consItems.filter(([,s])=>s.available<=(s.minStock||5)).length;
+  const rconsEl=document.getElementById('r-cons-low');
+  if(rconsEl) rconsEl.textContent=consLow>0?`⚠️ ${consLow} مادة منخفضة`:'✅ المخزون جيد';
+  const rConsTbl=document.getElementById('rConsTbl');
+  if(rConsTbl) rConsTbl.innerHTML=consItems.length===0
+    ?'<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">لا توجد مواد</td></tr>'
+    :consItems.map(([n,s],i)=>{
+      const mn=s.minStock||5;
+      const bd=s.available<=0?'<span class="bd bd-lo">🔴 نفد</span>':s.available<=mn?'<span class="bd bd-lo">⚠️ منخفض</span>':s.available<=mn*2?'<span class="bd bd-md">⚡ متوسط</span>':'<span class="bd bd-ok">✅ جيد</span>';
+      return `<tr><td>${i+1}</td><td><b>${n}</b></td><td style="color:var(--pr2);font-weight:900">${s.available}</td><td style="color:var(--err)">${s.totalOut}</td><td>${mn}</td><td>${bd}</td></tr>`;
+    }).join('');
+
+  // ── 5: Lab ──
+  const labItems=Object.entries(db.stock).filter(([,s])=>s.category==='lab');
+  const labLow=labItems.filter(([,s])=>s.available<=(s.minStock||5)).length;
+  const rlabEl=document.getElementById('r-lab-low');
+  if(rlabEl) rlabEl.textContent=labLow>0?`⚠️ ${labLow} مادة منخفضة`:'✅ المخزون جيد';
+  const rLabTbl=document.getElementById('rLabTbl');
+  if(rLabTbl) rLabTbl.innerHTML=labItems.length===0
+    ?'<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">لا توجد مواد</td></tr>'
+    :labItems.map(([n,s],i)=>{
+      const mn=s.minStock||5;
+      const bd=s.available<=0?'<span class="bd bd-lo">🔴 نفد</span>':s.available<=mn?'<span class="bd bd-lo">⚠️ منخفض</span>':s.available<=mn*2?'<span class="bd bd-md">⚡ متوسط</span>':'<span class="bd bd-ok">✅ جيد</span>';
+      return `<tr><td>${i+1}</td><td><b>${n}</b></td><td style="color:var(--pr2);font-weight:900">${s.available}</td><td style="color:var(--err)">${s.totalOut}</td><td>${mn}</td><td>${bd}</td></tr>`;
+    }).join('');
+}
+
+/* ═══════════════════════════════════════
+   EXPORT CSV
+═══════════════════════════════════════ */
+function expCSV(){
+  let c='التاريخ,الصنف,الفئة,وارد,مستهلك,الرصيد,المركز\n';
+  for(const e of db.entries) c+=`${e.date},${e.item},${CL[e.category]||''},${e.inQty},${e.outQty},${e.balance},${e.center}\n`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+c],{type:'text/csv;charset=utf-8;'}));
+  a.download=`sidral_${today()}.csv`; a.click(); toast('📥 تم التصدير');
+}
+
+/* ═══════════════════════════════════════
+   CAPACITY CALCULATOR
+═══════════════════════════════════════ */
+function rCapacity(){
+  const cfg=db.capConfig||{};
+  const capItems=Object.entries(db.stock).filter(([,s])=>s.category==='dialysis');
+  const grid=document.getElementById('cap-items-grid');
+  if(grid && (!grid.dataset.built)){
+    grid.dataset.built='1';
+    grid.innerHTML=capItems.map(([n,s])=>{
+      const isHep=n.toLowerCase().includes('heparin');
+      const saved=cfg[n]||'';
+      return `<div class="cap-item-row${isHep?' hep-row':''}">
+        <div class="cap-item-name${isHep?' hep':''}">${n}<br><span style="font-size:9px;color:var(--muted);font-weight:400">${CL[s.category]||''}</span></div>
+        <input type="number" class="cap-item-input" id="capi_${eid(n)}" min="0" step="0.5" placeholder="0" value="${saved}" oninput="rCapacity()" title="الكمية لكل مريض لكل غسلة">
+        <div class="cap-item-unit">/ غسلة</div>
+      </div>`;
+    }).join('');
+  }
+  const patients=parseFloat(document.getElementById('cap-patients')?.value)||0;
+  const sessionsPerWeek=parseFloat(document.getElementById('cap-sessions-week')?.value)||3;
+  const WEEKS_PER_MONTH=4.3;
+  const monthlySessions=patients>0?Math.round(patients*sessionsPerWeek*WEEKS_PER_MONTH):0;
+  const msEl=document.getElementById('cap-monthly-sessions');
+  if(msEl) msEl.textContent=patients>0?monthlySessions:'—';
+  db.capSettings={patients,sessionsWeek:sessionsPerWeek};
+  sdb();
+  let minSessions=Infinity;
+  const rows=[];
+  for(const[n,s]of capItems){
+    const inp=document.getElementById('capi_'+eid(n));
+    const perSession=parseFloat(inp?.value)||0;
+    if(perSession<=0) continue;
+    const totalSessions=Math.floor(s.available/perSession);
+    const totalPatients=sessionsPerWeek>0?Math.floor(totalSessions/sessionsPerWeek):0;
+    const weeksFor=patients>0&&sessionsPerWeek>0?Math.floor(totalSessions/(patients*sessionsPerWeek)):0;
+    if(totalSessions<minSessions) minSessions=totalSessions;
+    const neededMonth=patients*sessionsPerWeek*WEEKS_PER_MONTH*perSession;
+    const ok=s.available>=neededMonth;
+    const warn=s.available>=neededMonth*0.5&&!ok;
+    rows.push({n,s,perSession,totalSessions,totalPatients,weeksFor,ok,warn});
+  }
+  const maxPatientsFromStock=sessionsPerWeek>0&&minSessions!==Infinity?Math.floor(minSessions/sessionsPerWeek):0;
+  const el1=document.getElementById('cap-result-patients');
+  const el2=document.getElementById('cap-result-sessions');
+  const el3=document.getElementById('cap-result-weeks');
+  if(el1) el1.textContent=minSessions===Infinity?'—':maxPatientsFromStock;
+  if(el2) el2.textContent=minSessions===Infinity?'—':minSessions;
+  if(el3){
+    const w=patients>0&&sessionsPerWeek>0&&minSessions!==Infinity?Math.floor(minSessions/(patients*sessionsPerWeek)):0;
+    el3.textContent=patients>0?w:'—';
+    el3.style.color=w>=4?'var(--ok)':w>=2?'var(--warn)':'var(--err)';
+  }
+  const tb=document.getElementById('cap-table');
+  if(!tb) return;
+  if(!rows.length){
+    tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">أدخل كميات الاستهلاك لكل مادة أعلاه</td></tr>';
+    return;
+  }
+  rows.sort((a,b)=>a.totalSessions-b.totalSessions);
+  tb.innerHTML=rows.map(r=>{
+    const statusBadge=r.ok?`<span class="bd bd-ok">✅ كافٍ</span>`:r.warn?`<span class="bd bd-md">⚠️ قريب</span>`:`<span class="bd bd-lo">🔴 ناقص</span>`;
+    const wkColor=r.weeksFor>=4?'var(--ok)':r.weeksFor>=2?'var(--warn)':'var(--err)';
+    const isHep=r.n.toLowerCase().includes('heparin');
+    return `<tr style="${isHep?'background:#fff5f5;':''}">
+      <td><b style="${isHep?'color:#c0392b':''}font-size:10px">${r.n}</b></td>
+      <td><b>${r.s.available}</b></td>
+      <td style="color:var(--ac);font-weight:800">${r.perSession}</td>
+      <td style="color:var(--pr2);font-weight:800">${r.totalSessions}</td>
+      <td style="font-weight:900;color:${wkColor}">${r.weeksFor}</td>
+      <td>${statusBadge}</td>
+    </tr>`;
+  }).join('');
+}
+
+function saveCapConfig(){
+  const cfg={};
+  const capItems=Object.entries(db.stock).filter(([,s])=>s.category==='dialysis');
+  for(const[n]of capItems){
+    const v=parseFloat(document.getElementById('capi_'+eid(n))?.value)||0;
+    if(v>0) cfg[n]=v;
+  }
+  db.capConfig=cfg;
+  sdb();
+  toast('✅ تم حفظ إعدادات الاستهلاك');
+}
+
+function loadCapSaved(){
+  const cfg=db.capConfig||{};
+  // restore saved patient settings
+  if(db.capSettings){
+    const el=document.getElementById('cap-patients'); if(el&&db.capSettings.patients) el.value=db.capSettings.patients;
+    const el2=document.getElementById('cap-sessions-week'); if(el2&&db.capSettings.sessionsWeek) el2.value=db.capSettings.sessionsWeek;
+
+  }
+  // rebuild grid with saved values
+  const grid=document.getElementById('cap-items-grid');
+  if(grid) grid.dataset.built='';
+  rCapacity();
+}
+
+
+/* ═══════════════════════════════════════
+   HEPARIN SMART CALC
+   1 vial = 10cc = 5000 IU
+   Standard: ~4cc (2000 IU) per patient per session
+   (Based on 25 IU/kg bolus + 1000 IU/hr x 3.5h for avg 80kg patient)
+═══════════════════════════════════════ */
+const HEPARIN_CC_PER_PATIENT = 4;   // cc consumed per patient per session
+const HEPARIN_CC_PER_VIAL    = 10;  // cc in one vial
+
+function getHeparinSuggestedPerSession(patients){
+  // returns cc needed per session total
+  return (patients||0) * HEPARIN_CC_PER_PATIENT;
+}
+
+/* ═══════════════════════════════════════
+   LOW-STOCK AUDIO ALERT
+═══════════════════════════════════════ */
+let _alertPlayed=false;
+function playLowStockAlert(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    function beep(freq,start,dur,vol=1.0){
+      const o=ctx.createOscillator();
+      const g=ctx.createGain();
+      // Add distortion/square wave for louder perceived sound
+      o.connect(g); g.connect(ctx.destination);
+      o.type='square'; o.frequency.value=freq;
+      g.gain.setValueAtTime(vol,ctx.currentTime+start);
+      g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+start+dur);
+      o.start(ctx.currentTime+start);
+      o.stop(ctx.currentTime+start+dur+0.05);
+    }
+    // Louder, more urgent pattern
+    beep(1047,0,0.18,1.0);
+    beep(880,0.22,0.18,1.0);
+    beep(698,0.44,0.18,1.0);
+    beep(1047,0.68,0.18,1.0);
+    beep(880,0.92,0.18,1.0);
+    beep(698,1.14,0.38,1.0);
+    beep(1047,1.60,0.18,0.9);
+    beep(880,1.82,0.18,0.9);
+    beep(698,2.04,0.40,0.9);
+  }catch(e){}
+}
+
+function checkAndAlertLowStock(){
+  const lowItems=Object.entries(db.stock).filter(([,s])=>s.available<=(s.minStock||5)&&s.available>=0);
+  if(lowItems.length>0){
+    playLowStockAlert();
+    return lowItems.map(([n])=>n);
+  }
+  return [];
+}
+
+
+function sessEid(n){ return 'si_'+btoa(encodeURIComponent(n)).replace(/[^a-zA-Z0-9]/g,'').slice(0,20); }
+
+function openDailySession(){
+  document.getElementById('sessDate').value=today();
+  document.getElementById('sessCount').value='';
+  const totalSess=(db.dailySessions||[]).reduce((s,e)=>s+e.count,0);
+  const tEl=document.getElementById('sessTotalDisplay'); if(tEl) tEl.textContent=totalSess;
+  const iEl=document.getElementById('sessItemCount'); if(iEl) iEl.textContent='0';
+  const dp=document.getElementById('sessDeductPreview'); if(dp) dp.textContent='';
+  buildSessionItemsList();
+  om('dailySessionMod');
+}
+
+function buildSessionItemsList(){
+  const cfg=db.capConfig||{};
+  const dialItems=Object.entries(db.stock).filter(([,s])=>s.category==='dialysis');
+  const consItems=Object.entries(db.stock).filter(([,s])=>s.category==='consumable');
+
+  function renderRows(items, containerId, defaultVal){
+    const cont=document.getElementById(containerId);
+    if(!cont) return;
+    if(!items.length){ cont.innerHTML='<div style="padding:8px;color:var(--muted);font-size:10px;text-align:center">لا توجد مواد</div>'; return; }
+    cont.innerHTML=items.map(([n,s])=>{
+      const sid=sessEid(n);
+      // Use saved value, or defaultVal for dialysis, or empty for consumable
+      const saved=cfg[n]!=null&&cfg[n]>0 ? cfg[n] : (defaultVal||'');
+      const isLow=s.available<=(s.minStock||5);
+      return `<div class="sess-item-row" style="${isLow?'border-color:rgba(214,48,49,.35);background:#fff8f8':''}">
+        <div class="sess-item-name">
+          ${n}
+          <span style="font-size:9px;color:${isLow?'var(--err)':'var(--muted)'};display:block;font-weight:${isLow?800:400}">متوفر: ${s.available}${isLow?' ⚠️':''}</span>
+        </div>
+        <input type="number" class="sess-item-input" id="${sid}" min="0" step="0.5"
+          placeholder="0" value="${saved}" oninput="updateSessionPreview()" title="الكمية لكل غسلة واحدة">
+        <div class="sess-item-unit">/ غسلة</div>
+      </div>`;
+    }).join('');
+  }
+
+  renderRows(dialItems,'sessDialysisList', 1);
+  renderRows(consItems,'sessConsumableList', 0);
+
+  // Auto-fill heparin based on patient count
+  const patients=db.patientCount||0;
+  if(patients>0){
+    dialItems.forEach(([n])=>{
+      if(n.toLowerCase().includes('heparin')){
+        const sid=sessEid(n);
+        const inp=document.getElementById(sid);
+        if(inp&&(!inp.value||parseFloat(inp.value)===1)){
+          const suggested=HEPARIN_CC_PER_PATIENT; // per session per patient ratio stays as per-session default
+          inp.value=suggested;
+          inp.title=`هيبارين: ${HEPARIN_CC_PER_PATIENT}cc/مريض × ${patients} مريض = ${patients*HEPARIN_CC_PER_PATIENT}cc إجمالي (يُملأ تلقائياً)`;
+          inp.style.background='#fff5e6';
+          inp.style.borderColor='#e8a020';
+        }
+      }
+    });
+  }
+  updateSessionPreview();
+}
+
+function updateSessionPreview(){
+  const count=parseFloat(document.getElementById('sessCount')?.value)||0;
+  const totalSess=(db.dailySessions||[]).reduce((s,e)=>s+e.count,0);
+  const tEl=document.getElementById('sessTotalDisplay'); if(tEl) tEl.textContent=totalSess;
+
+  const allItems=Object.entries(db.stock).filter(([,s])=>s.category==='dialysis'||s.category==='consumable');
+  let willDeduct=0;
+  for(const[n]of allItems){
+    const v=parseFloat(document.getElementById(sessEid(n))?.value)||0;
+    if(v>0) willDeduct++;
+  }
+  const iEl=document.getElementById('sessItemCount'); if(iEl) iEl.textContent=willDeduct;
+  const dp=document.getElementById('sessDeductPreview');
+  if(dp) dp.textContent=count>0&&willDeduct>0?`${count} غسلة × ${willDeduct} صنف`:'';
+}
+
+
+
+function confirmDailySession(){
+  const count=parseFloat(document.getElementById('sessCount').value)||0;
+  const sessDate=document.getElementById('sessDate').value||today();
+  if(count<=0){ toast('⚠️ أدخل عدد الغسلات','er'); return; }
+
+  const allItems=Object.entries(db.stock).filter(([,s])=>s.category==='dialysis'||s.category==='consumable');
+  const newCfg={...(db.capConfig||{})};
+  let deducted=0;
+  const warnings=[];
+
+  for(const[n,s]of allItems){
+    const inp=document.getElementById(sessEid(n));
+    const perSess=parseFloat(inp?.value)||0;
+    if(inp&&perSess>0) newCfg[n]=perSess;
+    if(perSess<=0) continue;
+
+    const totalNeeded=Math.round(perSess*count*100)/100;
+    if(totalNeeded<=0) continue;
+
+    if(s.available<=0){ warnings.push(n); continue; }
+
+    const actualDeduct=Math.min(totalNeeded,s.available);
+    s.available=Math.round((s.available-actualDeduct)*100)/100;
+    s.totalOut=Math.round((s.totalOut+actualDeduct)*100)/100;
+    // Also deduct from dailyUsage (cannot go below 0)
+    if(s.dailyUsage===undefined) s.dailyUsage=0;
+    s.dailyUsage=Math.round(Math.max(0,(s.dailyUsage-actualDeduct))*100)/100;
+    s.lastUpdated=sessDate;
+
+    db.entries.push({
+      id:Date.now()+Math.random(),
+      date:sessDate,
+      category:s.category,
+      item:n,
+      inQty:0,
+      outQty:actualDeduct,
+      balance:s.available,
+      center:db.centerName||'غير محدد',
+      type:sessDate!==today()?'backlog':'session'
+    });
+    deducted++;
+  }
+
+  db.capConfig=newCfg;
+  if(!db.dailySessions) db.dailySessions=[];
+  db.dailySessions.push({id:Date.now(),date:sessDate,count,center:db.centerName||'غير محدد'});
+  sdb();
+
+  // Reset count field, update totals display, rebuild list
+  document.getElementById('sessCount').value='';
+  document.getElementById('sessDate').value=today();
+  const newTotal=db.dailySessions.reduce((s,e)=>s+e.count,0);
+  const tEl=document.getElementById('sessTotalDisplay'); if(tEl) tEl.textContent=newTotal;
+  const iEl=document.getElementById('sessItemCount'); if(iEl) iEl.textContent='0';
+  const dp=document.getElementById('sessDeductPreview'); if(dp) dp.textContent='';
+  buildSessionItemsList();
+
+  if(warnings.length>0) toast(`✅ ${count} غسلة — خُصم ${deducted} صنف. ⚠️ ${warnings.length} مادة نفد مخزونها`,'wa');
+  else toast(`✅ تم تسجيل ${count} غسلة — خُصم ${deducted} صنف من مخزون الغسلات`,'ok');
+
+  // Check for low stock and play alert
+  setTimeout(()=>{
+    const low=checkAndAlertLowStock();
+    if(low.length>0) setTimeout(()=>toast(`🔔 تنبيه: ${low.length} مادة وصلت للحد الأدنى!`,'wa'),1500);
+  },300);
+
+  refreshCurrentPage();
+  runAutoArchive();
+}
+
+/* ═══════════════════════════════════════
+   PRINT FUNCTIONS
+═══════════════════════════════════════ */
+function printArchive(){
+  const cont=document.getElementById('archContent');
+  const center=db.centerName||'غير محدد';
+  const date=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+  const totalSess=(db.dailySessions||[]).reduce((s,e)=>s+e.count,0);
+  const pw=window.open('','_blank');
+  pw.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8"><title>أرشيف المخزون — ${center}</title>
+  <style>
+    body{font-family:Arial,sans-serif;font-size:12px;color:#111;margin:20px}
+    h1{font-size:18px;color:#0a3554;margin-bottom:4px} h2{font-size:13px;color:#555;font-weight:normal;margin:0 0 12px}
+    table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:11px}
+    th{background:#0a3554;color:#fff;padding:7px 10px;text-align:right}
+    td{padding:6px 10px;border-bottom:1px solid #ddd}
+    tr:nth-child(even){background:#f5f8fc}
+    .period-hdr{background:#eaf0f8;padding:7px 12px;border-radius:6px;margin:12px 0 5px;font-weight:800;font-size:12px;color:#0a3554}
+    .foot{margin-top:14px;font-size:10px;color:#888;text-align:center}
+    .stat-box{display:inline-block;margin-left:16px;background:#f0f5ff;padding:6px 14px;border-radius:8px;font-weight:800;color:#0a3554;font-size:12px}
+  </style></head><body>
+  <h1>🏥 ${center} — أرشيف المخزون</h1>
+  <h2>تاريخ الطباعة: ${date}</h2>
+  <div style="margin-bottom:14px">
+    <span class="stat-box">💉 مجموع الغسلات: ${totalSess}</span>
+    <span class="stat-box">👥 المرضى: ${db.patientCount||'—'}</span>
+  </div>
+  ${cont.innerHTML}
+  <div class="foot">تم إنشاء هذا التقرير بواسطة نظام سيدرال لإدارة المخزون الطبي</div>
+  </body></html>`);
+  pw.document.close();
+  pw.focus();
+  setTimeout(()=>pw.print(),400);
+}
+
+function printDialysisReport(){
+  const center=db.centerName||'غير محدد';
+  const date=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+  const totalSess=(db.dailySessions||[]).reduce((s,e)=>s+e.count,0);
+  const cfg=db.capConfig||{};
+  const dialItems=Object.entries(db.stock).filter(([,s])=>s.category==='dialysis');
+  const rows=dialItems.map(([n,s],i)=>{
+    const mn=s.minStock||5;
+    const perSess=cfg[n]||0;
+    const capacity=perSess>0?Math.floor(s.available/perSess):'—';
+    const status=s.available<=0?'نفد':s.available<=mn?'منخفض':s.available<=mn*2?'متوسط':'جيد';
+    const isHep=n.toLowerCase().includes('heparin');
+    return `<tr style="${isHep?'background:#fff0f0;font-weight:bold;':''}"><td>${i+1}</td><td><b>${n}</b></td><td style="color:#1460a8">${s.available}</td><td>${perSess>0?perSess:'—'}</td><td style="font-weight:bold;color:${typeof capacity==='number'&&capacity<10?'#d63031':typeof capacity==='number'&&capacity<20?'#f39c12':'#18a256'}">${capacity}</td><td>${status}</td></tr>`;
+  }).join('');
+  const sessList=(db.dailySessions||[]).slice().reverse().slice(0,50).map(e=>`<tr><td>${e.date}</td><td><b>${e.count}</b></td><td>${e.center}</td></tr>`).join('');
+  const pw=window.open('','_blank');
+  pw.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8"><title>تقرير الغسلات — ${center}</title>
+  <style>body{font-family:Arial,sans-serif;font-size:12px;color:#111;margin:20px}
+  h1{font-size:18px;color:#0a3554;margin-bottom:4px} h2{font-size:13px;color:#555;font-weight:normal;margin:0 0 12px}
+  h3{font-size:14px;color:#0a3554;margin:18px 0 6px}
+  table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:11px}
+  th{background:#0a3554;color:#fff;padding:7px 10px;text-align:right}
+  td{padding:6px 10px;border-bottom:1px solid #ddd}
+  tr:nth-child(even){background:#f5f8fc}
+  .stat-box{display:inline-block;margin-left:12px;margin-bottom:8px;background:#f0f5ff;padding:8px 16px;border-radius:8px;font-weight:800;color:#0a3554;font-size:13px}
+  .foot{margin-top:14px;font-size:10px;color:#888;text-align:center}</style></head><body>
+  <h1>💉 ${center} — تقرير الغسلات</h1>
+  <h2>تاريخ الطباعة: ${date}</h2>
+  <div style="margin-bottom:14px">
+    <span class="stat-box">💉 مجموع الغسلات: ${totalSess}</span>
+    <span class="stat-box">👥 المرضى: ${db.patientCount||'—'}</span>
+    <span class="stat-box">📦 عدد الأصناف: ${dialItems.length}</span>
+  </div>
+  <h3>📋 مخزون مواد الغسلات</h3>
+  <table><thead><tr><th>#</th><th>المادة</th><th>متوفر</th><th>استخدام/غسلة</th><th>كفاية (غسلة)</th><th>الحالة</th></tr></thead><tbody>${rows}</tbody></table>
+  ${sessList?`<h3>📅 سجل الغسلات اليومية</h3><table><thead><tr><th>التاريخ</th><th>عدد الغسلات</th><th>المركز</th></tr></thead><tbody>${sessList}</tbody></table>`:''}
+  <div class="foot">تم إنشاء هذا التقرير بواسطة نظام سيدرال لإدارة المخزون الطبي</div>
+  </body></html>`);
+  pw.document.close(); pw.focus(); setTimeout(()=>pw.print(),400);
+}
+
+function printConsumableReport(){
+  const center=db.centerName||'غير محدد';
+  const date=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+  const consItems=Object.entries(db.stock).filter(([,s])=>s.category==='consumable');
+  const rows=consItems.map(([n,s],i)=>{
+    const mn=s.minStock||5;
+    const status=s.available<=0?'نفد':s.available<=mn?'منخفض':s.available<=mn*2?'متوسط':'جيد';
+    return `<tr><td>${i+1}</td><td><b>${n}</b></td><td style="color:#1460a8;font-weight:bold">${s.available}</td><td style="color:#d63031">${s.totalOut}</td><td style="color:#18a256">${s.totalIn}</td><td>${mn}</td><td style="font-weight:bold;color:${s.available<=0?'#d63031':s.available<=mn?'#d63031':s.available<=mn*2?'#f39c12':'#18a256'}">${status}</td></tr>`;
+  }).join('');
+  const pw=window.open('','_blank');
+  pw.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8"><title>تقرير المستهلكات — ${center}</title>
+  <style>body{font-family:Arial,sans-serif;font-size:12px;color:#111;margin:20px}
+  h1{font-size:18px;color:#1f6b3a;margin-bottom:4px} h2{font-size:13px;color:#555;font-weight:normal;margin:0 0 12px}
+  h3{font-size:14px;color:#1f6b3a;margin:18px 0 6px}
+  table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:11px}
+  th{background:#1f6b3a;color:#fff;padding:7px 10px;text-align:right}
+  td{padding:6px 10px;border-bottom:1px solid #ddd}
+  tr:nth-child(even){background:#f0faf4}
+  .stat-box{display:inline-block;margin-left:12px;margin-bottom:8px;background:#f0fff4;padding:8px 16px;border-radius:8px;font-weight:800;color:#1f6b3a;font-size:13px}
+  .foot{margin-top:14px;font-size:10px;color:#888;text-align:center}</style></head><body>
+  <h1>📦 ${center} — تقرير المستهلكات</h1>
+  <h2>تاريخ الطباعة: ${date}</h2>
+  <div style="margin-bottom:14px">
+    <span class="stat-box">📦 عدد الأصناف: ${consItems.length}</span>
+    <span class="stat-box">⚠️ منخفض: ${consItems.filter(([,s])=>s.available<=(s.minStock||5)).length}</span>
+  </div>
+  <h3>📋 مخزون المستهلكات</h3>
+  <table><thead><tr><th>#</th><th>المادة</th><th>متوفر</th><th>مستهلك</th><th>وارد</th><th>الحد الأدنى</th><th>الحالة</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="foot">تم إنشاء هذا التقرير بواسطة نظام سيدرال لإدارة المخزون الطبي</div>
+  </body></html>`);
+  pw.document.close(); pw.focus(); setTimeout(()=>pw.print(),400);
+}
+
+function printLabReport(){
+  const center=db.centerName||'غير محدد';
+  const date=new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+  const labItems=Object.entries(db.stock).filter(([,s])=>s.category==='lab');
+  const rows=labItems.map(([n,s],i)=>{
+    const mn=s.minStock||5;
+    const status=s.available<=0?'نفد':s.available<=mn?'منخفض':s.available<=mn*2?'متوسط':'جيد';
+    return `<tr><td>${i+1}</td><td><b>${n}</b></td><td style="color:#1460a8;font-weight:bold">${s.available}</td><td style="color:#d63031">${s.totalOut}</td><td style="color:#18a256">${s.totalIn}</td><td>${mn}</td><td style="font-weight:bold;color:${s.available<=0?'#d63031':s.available<=mn?'#d63031':s.available<=mn*2?'#f39c12':'#18a256'}">${status}</td></tr>`;
+  }).join('');
+  const pw=window.open('','_blank');
+  pw.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8"><title>تقرير المختبر — ${center}</title>
+  <style>body{font-family:Arial,sans-serif;font-size:12px;color:#111;margin:20px}
+  h1{font-size:18px;color:#1a5080;margin-bottom:4px} h2{font-size:13px;color:#555;font-weight:normal;margin:0 0 12px}
+  h3{font-size:14px;color:#1a5080;margin:18px 0 6px}
+  table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:11px}
+  th{background:#1a5080;color:#fff;padding:7px 10px;text-align:right}
+  td{padding:6px 10px;border-bottom:1px solid #ddd}
+  tr:nth-child(even){background:#f0f5fc}
+  .stat-box{display:inline-block;margin-left:12px;margin-bottom:8px;background:#f0f5ff;padding:8px 16px;border-radius:8px;font-weight:800;color:#1a5080;font-size:13px}
+  .foot{margin-top:14px;font-size:10px;color:#888;text-align:center}</style></head><body>
+  <h1>🧪 ${center} — تقرير المختبر</h1>
+  <h2>تاريخ الطباعة: ${date}</h2>
+  <div style="margin-bottom:14px">
+    <span class="stat-box">🧪 عدد الأصناف: ${labItems.length}</span>
+    <span class="stat-box">⚠️ منخفض: ${labItems.filter(([,s])=>s.available<=(s.minStock||5)).length}</span>
+  </div>
+  <h3>📋 مخزون المختبر</h3>
+  <table><thead><tr><th>#</th><th>المادة</th><th>متوفر</th><th>مستهلك</th><th>وارد</th><th>الحد الأدنى</th><th>الحالة</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="foot">تم إنشاء هذا التقرير بواسطة نظام سيدرال لإدارة المخزون الطبي</div>
+  </body></html>`);
+  pw.document.close(); pw.focus(); setTimeout(()=>pw.print(),400);
+}
+
+
+/* ═══════════════════════════════════════
+   DOWNLOAD DATABASE AS JSON
+═══════════════════════════════════════ */
+function downloadDB(){
+  const data=JSON.stringify(db,null,2);
+  const blob=new Blob([data],{type:'application/json;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`sidral_backup_${today()}.json`;
+  a.click();
+  toast('💾 تم تنزيل البيانات بنجاح');
+}
+
+ldb();
+runAutoArchive();
+if(db.centerName) document.getElementById('cnInput').value=db.centerName;
+if(db.patientCount) document.getElementById('patientCountInput').value=db.patientCount;
+tick();
+setInterval(tick,1000);
+rDash();
+</script>
+</body>
+</html>
